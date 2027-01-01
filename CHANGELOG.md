@@ -2,6 +2,15 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.10] - 2027-01-01 (`versionCode 15`)
+### Cambiado
+- **Nueva forma de fondo (sin espiral, manteniendo la estética retro shader de 3 bandas)**: reemplaza el vórtice en espiral por un shader animado de **ondas romboidales concéntricas y tejido talavera líquido** (`288×162` con tramas de píxel, dithering sutil y viñeta CRT).
+- **Paletas de colores originales para CUBILETRO** (distintas a las de Balatro):
+  - **Menú Principal**: *Noche de Obsidiana, Amatista y Ámbar* (índigo oscuro, púrpura amatista y ámbar cempasúchil).
+  - **Mesa de Juego**: *Agave y Talavera Nocturna* (petróleo profundo, verde agave y turquesa luminoso).
+  - **Ciega Jefe**: *Eclipse Volcánico* (obsidiana violeta, vino magenta y cobre fundido).
+  - **La Cantina · Tienda**: *Mezcal y Caoba* (caoba espresso, terracota especiada y miel dorada).
+
 ## [v4.9] - 2027-01-01 (`versionCode 14`)
 ### Mejorado
 - **Diseños grabados y mucho más detallados en las 6 caras (`64×64` multitono)**:

@@ -50,13 +50,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #174931;
+      background: #102a3a;
       color: var(--cream);
       font-family: var(--font);
       line-height: 1.15;
     }
 
-    /* Fullscreen Swirling Balatro Vortex */
+    /* Fullscreen Animated Diamond-Wave Pixel Shader */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.9 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.10 · PIXEL EDITION</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -2605,7 +2605,7 @@
     }
 
     // =========================================================================
-    // 5. BALATRO SWIRLING VORTEX SHADER, PIXEL FLAMES & 3D CUBE RENDERER
+    // 5. ANIMATED DIAMOND-WAVE PIXEL SHADER, PIXEL FLAMES & 3D CUBE RENDERER
     // =========================================================================
     const bgCanvas = document.getElementById("bg-canvas");
     const bgCtx = bgCanvas.getContext("2d");
@@ -2616,32 +2616,38 @@
 
     function getBgPalette() {
       if (screenMode === "menu") {
-        // Authentic Balatro Title Screen Crimson + Deep Cobalt + Charcoal Vortex!
-        return [[22, 34, 48], [198, 52, 48], [26, 108, 168]];
+        // Noche de Obsidiana, Amatista y Ámbar (Cempasúchil + Cielo Nocturno)
+        return [[24, 18, 46], [108, 42, 132], [222, 126, 44]];
       }
       if (state && state.phase === "shop") {
-        return [[26, 30, 38], [110, 42, 38], [186, 108, 34]];
+        // La Cantina: Caoba, Terracota y Miel de Mezcal
+        return [[34, 20, 18], [114, 56, 36], [196, 134, 46]];
       }
       if (state && state.phase === "playing" && state.blindIdx === 2) {
-        return [[34, 14, 18], [138, 28, 34], [208, 66, 52]];
+        // Ciega Jefe: Eclipse Volcánico (Obsidiana Violeta, Vino Magenta y Cobre Fundido)
+        return [[28, 12, 36], [116, 24, 82], [206, 86, 44]];
       }
-      // Bright Authentic Balatro Casino Green Felt Vortex!
-      return [[22, 74, 50], [38, 122, 82], [58, 148, 102]];
+      // Mesa de Juego: Agave y Talavera Nocturna (Petróleo Profundo, Agave y Turquesa)
+      return [[16, 42, 58], [28, 86, 108], [50, 138, 154]];
     }
 
     function renderSwirl() {
-      const pal = getBgPalette(), data = bgImg.data, t = bgTime * 0.5;
+      const pal = getBgPalette(), data = bgImg.data, t = bgTime * 0.55;
       let idx = 0;
       for (let y = 0; y < BG_H; y++) {
-        const ny = (y / BG_H - 0.5) * 2.1;
+        const ny = (y / BG_H - 0.5) * 2.2;
+        const sinNy = Math.sin(ny * 2.0 + t * 0.9);
         for (let x = 0; x < BG_W; x++) {
-          const nx = (x / BG_W - 0.5) * 3.4;
+          const nx = (x / BG_W - 0.5) * 3.6;
+          // Liquid-warped concentric diamond & woven talavera ripples (Balatro-style 3-band pixel shader, NO spiral!)
+          const wx = nx + sinNy * 0.34 + Math.cos((nx - ny) * 1.45 - t * 0.6) * 0.16;
+          const wy = ny + Math.cos(nx * 1.8 - t * 0.8) * 0.34 + Math.sin((nx + ny) * 1.35 + t * 0.65) * 0.16;
+          const diamond = Math.abs(wx) + Math.abs(wy);
+          const weave = Math.cos((wx + wy) * 2.3 + t * 0.55) * Math.cos((wx - wy) * 2.3 - t * 0.45);
+          const wave = Math.sin(diamond * 3.2 - t * 1.25) + weave * 0.72;
+          const c = wave < -0.38 ? pal[0] : wave < 0.50 ? pal[1] : pal[2];
           const dist = Math.sqrt(nx*nx + ny*ny);
-          const ang = Math.atan2(ny, nx) + dist * 2.5 - t * 0.7;
-          const ux = Math.cos(ang)*dist, uy = Math.sin(ang)*dist;
-          const wave = Math.sin(ux*3.0 + t) + Math.cos(uy*3.2 - t*0.8) + Math.sin((ux+uy)*2.4 + dist*1.9 - t*0.5);
-          const c = wave < -0.5 ? pal[0] : wave < 1.05 ? pal[1] : pal[2];
-          const mul = Math.max(0.46, 1.0 - dist * 0.24) * (((x+y)&1) ? 1.0 : 0.96);
+          const mul = Math.max(0.48, 1.0 - dist * 0.22) * (((x+y)&1) ? 1.0 : 0.96);
           data[idx++] = (c[0]*mul)|0; data[idx++] = (c[1]*mul)|0; data[idx++] = (c[2]*mul)|0; data[idx++] = 255;
         }
       }
