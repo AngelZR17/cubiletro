@@ -247,7 +247,7 @@
     .logo-card-corner {
       width: 100%;
       font-size: clamp(11px, 1.5vw, 16px);
-      color: #d92626;
+      color: #161b22;
       line-height: 1;
     }
 
@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.4 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.5 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -1757,48 +1757,56 @@
     }
 
     const FACE_GRIDS = {
-      A: { pal:{R:"#d92626",D:"#7d1111",W:"#fff8e7",G:"#f5c33b"}, grid:[
-        ".......R........","......RRR.......",".....RRRRR......","....RRRWWRR.....",
-        "...RRRWWWRRR....","..RRRWWRWWRRR...",".RRRRWWRWWRRRR..",".RRRRWWWWWRRRR..",
-        ".RRRRWWRWWRRRR..","..RRRRRRRRRRR...","...RRRDRDRRR....","......DRD.......",
-        ".....DDRDD......","....DDDDDDD.....","....GGGGGGG.....","................"
+      // As: Solo la figura ornamentada de Pica (sin letra A)
+      A: { pal:{K:"#161b22",D:"#475569",R:"#dc2626",W:"#fff8e7",G:"#f5c33b"}, grid:[
+        ".......K........","......KKK.......",".....KKKKK......","....KKWKKKK.....",
+        "...KKWWKKKKK....","..KKWWKRKKKKK...",".KKWWKRRRKKKKK..",".KKWKKRRRKKKKK..",
+        ".KKKKKKRKKKKKK..",".KKKKKKKKKKKKK..","..KKKKDKDKKKK...","...KK..K..KK....",
+        "......KKK.......",".....KKKKK......","....GGGGGGG.....","................"
       ]},
-      K: { pal:{G:"#f5c33b",O:"#a66308",R:"#d92626",K:"#542a08"}, grid:[
-        ".......G........","..G...GGG...G...","..GG..GGG..GG...","..GGGGGGGGGGG...",
-        "..GGRGGRGGRGG...","...OOOOOOOOO....","................","....KK...KK.....",
-        "....KK..KK......","....KK.KK.......","....KKKK........","....KK.KK.......",
-        "....KK..KK......","....KK...KK.....","....KK...KK.....","................"
+      // Rey: Figura del Rey en ROJO (corona real, rostro, 2 ojos, bigote, barba y manto, sin letra K)
+      K: { pal:{R:"#dc2626",L:"#ff8585",D:"#7f1d1d",W:"#fff5e0"}, grid:[
+        ".......R........","..R...RRR...R...","..RR.RRRRR.RR...","..RRLRRLRRLRR...",
+        "..DDDDDDDDDDD...","....RRRRRRR.....","...DRWRRRWRD....","...DRRRRRRRD....",
+        "...DRWLLLWRD....","....DRLLLRD.....",".....DDRDD......","...RRRRRRRRR....",
+        "..RRLRRRRRLRR...","..RRDRRRRRDRR...","..DDDDDDDDDDD...","................"
       ]},
-      Q: { pal:{P:"#c2185b",D:"#6b0b34",G:"#f5c33b"}, grid:[
-        ".......G........","...G..PPP..G....","...PP.PPP.PP....","...PPPPPPPPP....",
-        "....DDDDDDD.....","................",".....DDDDD......","....DD...DD.....",
-        "....DD...DD.....","....DD...DD.....","....DD.D.DD.....","....DD..DDD.....",
-        ".....DDDDD......",".........DD.....","................","................"
+      // Reina: Figura de la Reina en VERDE (tiara, cabello largo, collar y vestido, sin letra Q)
+      Q: { pal:{G:"#16a34a",L:"#6ee7b7",D:"#14532d",W:"#f0fdf4"}, grid:[
+        ".......G........","....G.GGG.G.....","...GGGGGGGGG....","....DDDDDDD.....",
+        "...GGGGGGGGG....","..GGGWGGGWGGG...","..GGGGGGGGGGG...","..GGG.GGG.GGG...",
+        "..GG..LWL..GG...","..GG.GGGGG.GG...","....GGGGGGG.....","...GGLGGGLGG....",
+        "..GGGLGGGLGGG...","..GGDGGGGGDGG...","..DDDDDDDDDDD...","................"
       ]},
-      J: { pal:{B:"#1d63eb",L:"#60a5fa",D:"#14357a"}, grid:[
-        ".......B........","......BLB.......",".....BLLLB......","......BBB.......",
-        ".......B........","................",".....DDDDDD.....","........DD......",
-        "........DD......","........DD......","....DD..DD......","....DD..DD......",
-        ".....DDDD.......","................","................","................"
+      // Joto: Figura del Joto en AZUL (boina con pluma curva, rostro joven, cuello y jubón, sin letra J)
+      J: { pal:{B:"#1d63eb",L:"#7dd3fc",D:"#1e3a8a",W:"#eff6ff"}, grid:[
+        "..........LLL...","........LLBB....","....BBBBBBB.....","...BBBBBBBBB....",
+        "..DDDDDDDDDDD...","....BBBBBBB.....","...DBWBBBWBD....","...DBBBBBBBD....",
+        "....DBBBBBD.....","...BBWWWWWBB....","..BBLBBBBBLBB...","..BBBBWWBBBBB...",
+        "..BBLBBBBBLBB...","..BBDBBBBBDBB...","..DDDDDDDDDDD...","................"
       ]},
-      "10": { pal:{R:"#dc2626",L:"#ff7a7a",D:"#991b1b"}, grid:[
-        ".......R........","......RLR.......",".....RLLLR......","......RRR.......",
-        ".......R........","................","...DD...DDDD....","..DDD..DD..DD...",
-        "...DD..DD..DD...","...DD..DD..DD...","...DD..DD..DD...","...DD..DD..DD...",
-        "..DDDD..DDDD....","................","................","................"
+      // Rojas (10): Valor en 10 puntos rojos (sin números)
+      "10": { pal:{R:"#dc2626",L:"#ff8585"}, grid:[
+        ".RRR.......RRR..",".RLR.......RLR..",".RRR..RRR..RRR..","......RLR.......",
+        ".RRR..RRR..RRR..",".RLR.......RLR..",".RRR.......RRR..","................",
+        ".RRR.......RRR..",".RLR.......RLR..",".RRR..RRR..RRR..","......RLR.......",
+        ".RRR..RRR..RRR..",".RLR.......RLR..",".RRR.......RRR..","................"
       ]},
-      "9": { pal:{B:"#1b1f24",G:"#475569"}, grid:[
-        "......BBB.......","......BGB.......","....BB.B.BB.....","....BBBBBBB.....",
-        "......BBB.......",".......B........",".....BBBBB......","....BB...BB.....",
-        "....BB...BB.....",".....BBBBBB.....",".........BB.....","....BB...BB.....",
-        ".....BBBBB......","................","................","................"
+      // Negras (9): Valor en 9 puntos negros (sin números)
+      "9": { pal:{B:"#161b22",G:"#526070"}, grid:[
+        "................",".BBB..BBB..BBB..",".BGB..BGB..BGB..",".BBB..BBB..BBB..",
+        "................","................",".BBB..BBB..BBB..",".BGB..BGB..BGB..",
+        ".BBB..BBB..BBB..","................","................",".BBB..BBB..BBB..",
+        ".BGB..BGB..BGB..",".BBB..BBB..BBB..","................","................"
       ]}
     };
     const FACE_SPRITES = {};
     const FACE_SPRITES_2X = {};
+    const FACE_URLS = {};
     for (const [k, v] of Object.entries(FACE_GRIDS)) {
       FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 3);
       FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 2);
+      FACE_URLS[k] = FACE_SPRITES_2X[k].toDataURL();
     }
 
     const CUP_SPRITE = makeSprite([
@@ -1846,12 +1854,12 @@
     ];
 
     const FACES = [
-      { id:"9",  label:"9",  name:"Negra (9)", rank:1, chips:9,  color:"#1e242b" },
-      { id:"10", label:"10", name:"Roja (10)", rank:2, chips:10, color:"#dc2626" },
-      { id:"J",  label:"J",  name:"Joto (J)",  rank:3, chips:11, color:"#1d63eb" },
-      { id:"Q",  label:"Q",  name:"Reina (Q)", rank:4, chips:12, color:"#c2185b" },
-      { id:"K",  label:"K",  name:"Rey (K)",   rank:5, chips:13, color:"#b45309" },
-      { id:"A",  label:"A",  name:"As (A)",    rank:6, chips:15, color:"#d92626" }
+      { id:"9",  label:"Negras", name:"Negras", rank:1, chips:9,  color:"#161b22" },
+      { id:"10", label:"Rojas",  name:"Rojas",  rank:2, chips:10, color:"#dc2626" },
+      { id:"J",  label:"Joto",   name:"Joto",   rank:3, chips:11, color:"#1d63eb" },
+      { id:"Q",  label:"Reina",  name:"Reina",  rank:4, chips:12, color:"#16a34a" },
+      { id:"K",  label:"Rey",    name:"Rey",    rank:5, chips:13, color:"#dc2626" },
+      { id:"A",  label:"As",     name:"As",     rank:6, chips:15, color:"#161b22" }
     ];
     const FACE_MAP = Object.fromEntries(FACES.map(f => [f.id, f]));
     const STANDARD_FACES = ["9","10","J","Q","K","A"];
@@ -3397,7 +3405,7 @@
           <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:15px;">
-          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados de póker (9, 10, J, Q, K, As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
+          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (Puntos Negros, Puntos Rojos, Joto azul, Reina verde, Rey rojo y As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Cada jugada suma Fichas base + dados puntuados + tus Amuletos (izq. a der.) multiplicado por Multi.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#fe5f55;">3. LA CANTINA:</span> Compra Amuletos, bebe Mezcales para subir niveles y usa Cartas de Lotería para cargar caras o mejorar tus 5 dados.</div>
         </div>
@@ -3430,10 +3438,10 @@
       Sound.dieBag();
       const list = state.dice.map(d => {
         const m = MATERIALS[d.material];
-        const faces = d.faces.map(f => `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:${m.top};border:2px solid ${m.edge};color:${FACE_MAP[f].color};font-size:15px;">${f}</span>`).join("");
+        const faces = d.faces.map(f => `<span title="${FACE_MAP[f].name}" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:${m.top};border:2px solid ${m.edge};"><img src="${FACE_URLS[f]}" width="20" height="20" alt="${FACE_MAP[f].name}"/></span>`).join("");
         return `<div class="bal-well" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;">
           <div><div style="font-size:15px;color:#fff;">Dado #${d.idx+1} · <span style="color:#f5c33b;">${m.name}</span></div><div style="font-size:12px;color:#98aab5;">${m.desc}</div></div>
-          <div style="display:flex;gap:4px;">${faces}</div>
+          <div style="display:flex;gap:5px;">${faces}</div>
         </div>`;
       }).join("");
       openModal(`
@@ -3448,14 +3456,18 @@
     function openDiePickerModal(card, onPick) {
       Sound.uiTab();
       pendingPickCb = onPick;
-      const btns = state.dice.map(d => `
-        <button data-pick="${d.idx}" class="bal-well" style="width:100%;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#fff;font-family:var(--font);border:none;text-align:left;">
+      const btns = state.dice.map(d => {
+        const m = MATERIALS[d.material];
+        const mini = d.faces.map(f => `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:${m.top};border:1.5px solid ${m.edge};"><img src="${FACE_URLS[f]}" width="16" height="16" alt="${FACE_MAP[f].name}"/></span>`).join("");
+        return `
+        <button data-pick="${d.idx}" class="bal-well" style="width:100%;padding:8px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#fff;font-family:var(--font);border:none;text-align:left;gap:8px;">
           <div>
-            <div style="font-size:15px;">Dado #${d.idx+1} <span style="color:#f5c33b;">(${MATERIALS[d.material].name})</span></div>
-            <div style="font-size:12px;color:#9fc9b4;">Caras: ${d.faces.join(" · ")}</div>
+            <div style="font-size:14px;margin-bottom:3px;">Dado #${d.idx+1} <span style="color:#f5c33b;">(${m.name})</span></div>
+            <div style="display:flex;gap:4px;">${mini}</div>
           </div>
           <span class="bal-btn btn-red" style="padding:5px 10px;font-size:13px;">ELEGIR</span>
-        </button>`).join("");
+        </button>`;
+      }).join("");
       openModal(`
         <div class="modal-head">
           <div><div class="modal-title">${card.name}</div><div style="font-size:12px;color:#cbd5e1;">${card.desc}</div></div>

@@ -2,6 +2,17 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.5] - 2026-12-31 (`versionCode 10`)
+### Mejorado
+- Simbología auténtica de dados de cubilete reales en pixel art (sin números ni letras en ninguna cara):
+  - **As**: solo figura ornamentada de Pica (negra con gema roja y base dorada).
+  - **Rey**: figura de Rey en **rojo** (corona, rostro, bigote, barba y manto).
+  - **Reina**: figura de Reina en **verde** (tiara, cabello largo, collar y vestido).
+  - **Joto**: figura de Joto en **azul** (boina con pluma, cuello y jubón).
+  - **Rojas**: valor en **10 puntos rojos**.
+  - **Negras**: valor en **9 puntos negros**.
+- Las miniaturas de caras dentro de los modales **Tus 5 Dados** y selector de **Lotería** ahora también muestran las figuras reales en pixel art.
+
 ## [v4.4] - 2026-12-31 (`versionCode 9`)
 ### Mejorado
 - Márgenes y espaciado más amplios entre todos los botones del juego, contemplando el relieve 3D inferior de 5 px para evitar que se toquen o se recorten: dock del menú principal, botones laterales (`Jugadas`/`Opciones`), barra de mesa (`Jugar Mano`, `Guardar`/`Soltar`/`5 Dados`, `Re-tirar`), torres de Ciegas, **La Cantina** (`Siguiente`, `Renovar`, `USAR`/`BOLSA`, `COMPRAR`, `BEBER`, `CANJEAR`), popover de amuletos y modales (`Opciones y Pausa`, `Jugar`).
