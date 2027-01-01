@@ -2,6 +2,11 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.7] - 2026-12-31 (`versionCode 12`)
+### Mejorado
+- **As de Picas (`♠`)**: reemplaza el Trébol por una **Pica negra minimalista** limpia y centrada (tanto en los dados como en la carta del logo del menú).
+- **Diseños más minimalistas en las 6 caras (`32×32`)**: trazos abiertos y limpios sin tramado saturado en **Rey rojo (`K`)**, **Reina verde (`Q`)** y **Joto azul (`J`)**, junto con **10 corazones rojos (`♥`)** y **9 picas negras (`♠`)** más aireados.
+
 ## [v4.6] - 2026-12-31 (`versionCode 11`)
 ### Mejorado
 - Caras de dados rediseñadas en pixel art de alta resolución **`32×32` nativo** siguiendo fielmente los dados reales de cubilete tradicional mexicano:

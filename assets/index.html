@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.6 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.7 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -1756,7 +1756,7 @@
       return c;
     }
 
-    // Authentic 32x32 Mexican Cubilete Pixel-Art Faces (exact match to traditional cubilete dice!)
+    // Minimalist 32x32 Mexican Cubilete Pixel-Art Faces (Spade Ace + clean open-line court figures!)
     const FACE_GRIDS = (() => {
       const mkBlank = () => Array.from({ length: 32 }, () => Array(32).fill("."));
       const stamp = (g, pat, ox, oy, ch, flipY = false) => {
@@ -1776,85 +1776,86 @@
         return g.map(r => r.join(""));
       };
 
-      // 1. As: Trébol negro (♣) limpio y centrado
+      // 1. As: Pica negra minimalista (♠) limpia y centrada
       const gA = mkBlank();
       stamp(gA, [
-        "......KKKK......",".....KKKKKK.....","....KKKKKKKK....","....KKKKKKKK....",
-        ".....KKKKKK.....","......KKKK......","..KKKK.KK.KKKK..",".KKKKKKKKKKKKKK.",
-        "KKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKK",".KKKKKKKKKKKKKK.","..KKKK.KK.KKKK..",
-        ".......KK.......","......KKKK......",".....KKKKKK.....","....KKKKKKKK...."
-      ], 8, 8, "K");
+        "........KK........",".......KKKK.......","......KKKKKK......",".....KKKKKKKK.....",
+        "....KKKKKKKKKK....","...KKKKKKKKKKKK...","..KKKKKKKKKKKKKK..",".KKKKKKKKKKKKKKKK.",
+        "KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK",
+        ".KKKKKKKKKKKKKKKK.","..KKKKK.KK.KKKKK..","...KKK..KK..KKK...",".......KKKK.......",
+        "......KKKKKK......","....KKKKKKKKKK...."
+      ], 7, 7, "K");
 
-      // 2. Rojas (10): 10 Corazones Rojos (♥) en patrón 4-2-4
+      // 2. Rojas (10): 10 Corazones Rojos minimalistas (♥) en patrón 4-2-4
       const g10 = mkBlank(), heart5 = [".R.R.","RRRRR","RRRRR",".RRR.","..R.."];
-      [[3,2,false],[24,2,false],[13,5,false],[3,9,false],[24,9,false],
-       [3,18,true],[24,18,true],[13,22,true],[3,25,true],[24,25,true]]
+      [[4,2,false],[23,2,false],[13,6,false],[4,9,false],[23,9,false],
+       [4,18,true],[23,18,true],[13,21,true],[4,25,true],[23,25,true]]
         .forEach(([x,y,fl]) => stamp(g10, heart5, x, y, "R", fl));
 
-      // 3. Negras (9): 9 Picas Negras (♠) en patrón 4-1-4
-      const g9 = mkBlank(), spade6 = ["..K..",".KKK.","KKKKK","KKKKK","..K..",".KKK."];
-      [[3,1,false],[24,1,false],[3,8,false],[24,8,false],[13,13,false],
-       [3,18,true],[24,18,true],[3,25,true],[24,25,true]]
-        .forEach(([x,y,fl]) => stamp(g9, spade6, x, y, "K", fl));
+      // 3. Negras (9): 9 Picas Negras minimalistas (♠) en patrón 4-1-4
+      const g9 = mkBlank(), spade5 = ["..K..",".KKK.","KKKKK","..K..",".KKK."];
+      [[4,2,false],[23,2,false],[4,9,false],[23,9,false],[13,13,false],
+       [4,18,true],[23,18,true],[4,25,true],[23,25,true]]
+        .forEach(([x,y,fl]) => stamp(g9, spade5, x, y, "K", fl));
 
-      // 4. Rey (K): Grabado doble de Rey en ROJO
+      // 4. Rey (K): Figura minimalista doble de Rey en ROJO
       const kGrid = mirrorHV([
+        "................................",
         "................................",
         "..R..R.....R...RR...R...........",
         "..R.R......RR..RR..RR...........",
-        "..RR.......RRRRRRRRRR......R....",
-        "..R.R......R.R.RR.R.R.....RR....",
-        "..R..R....RRRRRRRRRRRR....R.R...",
-        "..........R..R....R..R...RR.R...",
-        ".....RRRR.R.R..RR..R.R..R.R.R...",
-        "....R...R.R..RRRRRR..R.R..R.R...",
-        "...R..RR..RR..RRRR..RRR..RR.R...",
-        "..R..R..R..RRRRRRRRRRR..R.R.R...",
-        "..R.R.RR.RR...RRRR...RR.R.R.R...",
-        "..R.R..R..R.RR.RR.RR.R..R.R.R...",
-        "..R.R.R.RR.R..RRRR..R.RR.RR.R...",
-        "..R.R..R..RR.RR..RR.RR..R.R.R...",
-        "..R.RR..RR..R..RR..R..RR..R.R..."
+        "..RR.......RRRRRRRRRR...........",
+        "..R.R......RRRRRRRRRR...........",
+        "..R..R.....R........R...........",
+        "...........R..R..R..R...........",
+        "............R......R............",
+        ".............RRRRRR.............",
+        ".........RRRR......RRRR.........",
+        ".......RR....RRRRRR....RR.......",
+        "......R....RR......RR....R......",
+        "......R...R....RR....R...R......",
+        "......R..R....RRRR....R..R......",
+        "......R..R...RR..RR...R..R......"
       ]);
 
-      // 5. Reina (Q): Grabado doble de Reina en VERDE
+      // 5. Reina (Q): Figura minimalista doble de Reina en VERDE
       const qGrid = mirrorHV([
+        "................................",
         "................................",
         "...GG........G.GG.G.............",
         "..G..G......GGGGGGGG............",
-        "..G..G.....GG.G..G.GG......G....",
-        "..G.GG.....GGGGGGGGGG.....GGG...",
-        "...GGG....GG..G..G..GG....G.G...",
-        ".....G....G.GG....GG.G....GGG...",
-        ".....GGGG.G..G.GG.G..G..GG.G....",
-        "....G...G.GG..GGGG..GG.G..GG....",
-        "...G..GG...GGGGGGGGGG...GG.G....",
-        "..G..G..GG..GG.GG.GG..GG..GG....",
-        "..G.GG.G..GG..GGGG..GG..G.GG....",
-        "..G.G..G.G..GG.GG.GG..G.G..G....",
-        "..G.G.GG..GG..G..G..GG..GG.G....",
-        "..G.G..G.G..GG.GG.GG..G.G..G....",
-        "..G.GG..G.GG..G..G..GG.G..GG...."
+        "..G..G......GGGGGGGG............",
+        "..G.GG.....G........G...........",
+        "...GGG....G..G....G..G..........",
+        ".....G....G..........G..........",
+        "..........G...GGGG...G..........",
+        ".........GG..G....G..GG.........",
+        "........G....GGGGGG....G........",
+        ".......G...GG......GG...G.......",
+        "......G...G....GG....G...G......",
+        "......G..G...GG..GG...G..G......",
+        "......G..G..G..GG..G..G..G......",
+        "......G..G..G.G..G.G..G..G......"
       ]);
 
-      // 6. Joto (J): Grabado doble de Joto en AZUL
+      // 6. Joto (J): Figura minimalista doble de Joto en AZUL
       const jGrid = mirrorHV([
         "................................",
-        "...BBB........BBBBBBB...........",
-        "....B.......BBBBBBBBBBB.........",
-        "....B......BBB..BBB..BB....B....",
-        "..B.B.....BBBBBBBBBBBB....BBB...",
-        "...BB.....B..B....B..B....B.B...",
-        "..........B.B..BB..B.B...BB.B...",
-        ".....BBBB.B..B....B..B..B.B.B...",
-        "....B...B..BB.BBBB.BB..B..B.B...",
-        "...B..BB....BBBBBBBB....BB..B...",
-        "..B..B..BBB..B.BB.B..BBB..B.B...",
-        "..B.B.BB..BB..BBBB..BB..BB.BB...",
-        "..B.B..B.B..BB.BB.BB..B.B..BB...",
-        "..B.B.B..BB.B..BB..B.BB..B.BB...",
-        "..B.B..BB..BB.B..B.BB..BB..BB...",
-        "..B.BB..B.BB..BBBB..BB.B..BBB..."
+        "................................",
+        "...BBB.......BBBBBBB............",
+        "....B......BBBBBBBBBBB..........",
+        "....B.....BBBBBBBBBBBB..........",
+        "..B.B......B........B...........",
+        "...BB......B..B..B..B...........",
+        "............B......B............",
+        "...........BB.BBBB.BB...........",
+        ".........BB..........BB.........",
+        "........B....BBBBBB....B........",
+        ".......B...BB......BB...B.......",
+        ".......B..B....BB....B..B.......",
+        "......B...B...BBBB...B...B......",
+        "......B..B...B....B...B..B......",
+        "......B..B..B..BB..B..B..B......"
       ]);
 
       return {
@@ -3471,7 +3472,7 @@
           <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:15px;">
-          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (9 Picas negras, 10 Corazones rojos, Joto azul, Reina verde, Rey rojo y Trébol/As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
+          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (9 Picas negras, 10 Corazones rojos, Joto azul, Reina verde, Rey rojo y As de Picas). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Cada jugada suma Fichas base + dados puntuados + tus Amuletos (izq. a der.) multiplicado por Multi.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#fe5f55;">3. LA CANTINA:</span> Compra Amuletos, bebe Mezcales para subir niveles y usa Cartas de Lotería para cargar caras o mejorar tus 5 dados.</div>
         </div>
