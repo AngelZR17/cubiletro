@@ -985,12 +985,104 @@
 
     ::-webkit-scrollbar { height: 5px; width: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(245, 195, 59, 0.45); border-radius: 4px; }
+
+    /* Boss Blind Challenge Announcement Overlay */
+    #boss-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(12, 6, 18, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: pointer;
+    }
+    #boss-intro.hidden { display: none; }
+    .boss-intro-card {
+      width: min(460px, 90%);
+      background: var(--slate);
+      border: 4px solid var(--red);
+      border-radius: 14px;
+      box-shadow: 0 7px 0 #111619, 0 0 0 2px var(--gold), 0 18px 38px rgba(0,0,0,0.82);
+      padding: clamp(10px, 2.4vh, 16px) clamp(14px, 2.4vw, 22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(6px, 1.5vh, 10px);
+      animation: bossPopIn 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+    @keyframes bossPopIn {
+      from { transform: scale(0.76) translateY(-16px); opacity: 0; }
+      to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .boss-intro-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: clamp(10px, 1.35vw, 13px);
+      padding: 3px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 var(--red-d);
+      letter-spacing: 0.06em;
+    }
+    .boss-intro-name {
+      font-size: clamp(22px, 3.6vw, 32px);
+      color: var(--gold);
+      text-shadow: 0 4px 0 #111619;
+      line-height: 1;
+    }
+    .boss-intro-rule {
+      width: 100%;
+      background: #17101c;
+      border: 2px solid var(--red);
+      border-radius: 9px;
+      padding: clamp(7px, 1.6vh, 11px) 12px;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.6);
+    }
+    .boss-intro-rule-lbl {
+      font-size: clamp(9px, 1.15vw, 11px);
+      color: #ff8e86;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .boss-intro-rule-txt {
+      font-size: clamp(12px, 1.75vw, 16px);
+      color: #fff8eb;
+      line-height: 1.24;
+    }
+    .boss-intro-meta {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      font-size: clamp(11px, 1.45vw, 14px);
+      color: var(--muted);
+    }
+    .boss-intro-bar {
+      width: 100%;
+      height: 6px;
+      background: #111619;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .boss-intro-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      transform-origin: left center;
+    }
+    .boss-intro-hint {
+      font-size: clamp(9px, 1.15vw, 11px);
+      color: var(--muted);
+      opacity: 0.88;
+    }
   </style>
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
   <canvas id="intro-drop-canvas"></canvas>
   <div id="crt-overlay"></div>
+  <div id="boss-intro" class="hidden" role="alertdialog" aria-live="assertive"></div>
 
   <!-- Portrait Orientation Guard -->
   <div id="rotate-guard">
@@ -1008,7 +1100,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.12 · PIXEL EDITION</div>
+      <div class="ver-tag">v4.13 · PIXEL EDITION</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -2396,10 +2488,10 @@
     // 3. DATA DEFINITIONS
     // =========================================================================
     const DECKS = [
-      { id:"rojo",   name:"Cubilete Rojo",   bg:"#c9322b", icon:"dice",   desc:"Clásico: 4 Manos, 3 Tiros y $4 iniciales." },
-      { id:"azul",   name:"Cubilete Azul",   bg:"#007acc", icon:"shield", desc:"+1 Mano por Ciega (5 Manos, 2 Tiros)." },
-      { id:"dorado", name:"Cubilete Dorado", bg:"#c48914", icon:"gold",   desc:"Empiezas con $10 y el Dado #1 de Oro (+$3)." },
-      { id:"vidrio", name:"Cubilete Vidrio", bg:"#2980b9", icon:"glass",  desc:"1 Dado de Vidrio (×2M) y el Amuleto La Catrina." }
+      { id:"rojo",   name:"Cubilete Rojo",   bg:"#c9322b", icon:"dice",   desc:"Clásico y equilibrado: 4 Manos, 3 Re-tiros por Ciega y $4 iniciales." },
+      { id:"azul",   name:"Cubilete Azul",   bg:"#007acc", icon:"shield", desc:"+1 Mano extra por Ciega (5 Manos, 2 Re-tiros y $4 iniciales)." },
+      { id:"dorado", name:"Cubilete Dorado", bg:"#c48914", icon:"gold",   desc:"Empiezas con $10 y tu Dado #1 es de Oro (+$3 cada vez que puntúa)." },
+      { id:"vidrio", name:"Cubilete Vidrio", bg:"#2980b9", icon:"glass",  desc:"Empiezas con 1 Dado de Vidrio (×2 Multi) y el Amuleto La Catrina." }
     ];
 
     const FACES = [
@@ -2414,100 +2506,106 @@
     const STANDARD_FACES = ["9","10","J","Q","K","A"];
 
     const MATERIALS = {
-      hueso:    { id:"hueso",    name:"Hueso",    badge:"",       top:"#faf4e3", side:"#d6c8a8", edge:"#8c7d60", desc:"Dado estándar." },
-      fuego:    { id:"fuego",    name:"Fuego",    badge:"+6M",    top:"#ffd9bc", side:"#eb7a44", edge:"#913211", desc:"+6 Multi al puntuar." },
-      marfil:   { id:"marfil",   name:"Marfil",   badge:"+40F",   top:"#edf5ff", side:"#8cb7f5", edge:"#355da3", desc:"+40 Fichas al puntuar." },
-      vidrio:   { id:"vidrio",   name:"Vidrio",   badge:"×2M",    top:"#d9f4ff", side:"#7fd4f7", edge:"#2980b9", desc:"×2 Multi al puntuar (1/4 se rompe)." },
-      oro:      { id:"oro",      name:"Oro",      badge:"+$3",    top:"#fef08a", side:"#eab308", edge:"#854d0e", desc:"+$3 al puntuar." },
-      acero:    { id:"acero",    name:"Acero",    badge:"×1.5M",  top:"#e2e8f0", side:"#94a3b8", edge:"#475569", desc:"×1.5 Multi siempre en mesa." },
-      suertudo: { id:"suertudo", name:"Suertudo", badge:"SUERTE", top:"#bbf7d0", side:"#34d399", edge:"#047857", desc:"1/3 +20M, 1/5 +$8." }
+      hueso:    { id:"hueso",    name:"Hueso",    badge:"",       top:"#faf4e3", side:"#d6c8a8", edge:"#8c7d60", desc:"Dado estándar sin efecto especial." },
+      fuego:    { id:"fuego",    name:"Fuego",    badge:"+6M",    top:"#ffd9bc", side:"#eb7a44", edge:"#913211", desc:"Suma +6 Multi cada vez que puntúa en tu jugada." },
+      marfil:   { id:"marfil",   name:"Marfil",   badge:"+40F",   top:"#edf5ff", side:"#8cb7f5", edge:"#355da3", desc:"Suma +40 Fichas cada vez que puntúa en tu jugada." },
+      vidrio:   { id:"vidrio",   name:"Vidrio",   badge:"×2M",    top:"#d9f4ff", side:"#7fd4f7", edge:"#2980b9", desc:"Multiplica ×2 tu Multi al puntuar (1 de 4 de romperse después)." },
+      oro:      { id:"oro",      name:"Oro",      badge:"+$3",    top:"#fef08a", side:"#eab308", edge:"#854d0e", desc:"Ganas +$3 al instante cada vez que puntúa en tu jugada." },
+      acero:    { id:"acero",    name:"Acero",    badge:"×1.5M",  top:"#e2e8f0", side:"#94a3b8", edge:"#475569", desc:"Multiplica ×1.5 tu Multi en cada mano, incluso sin puntuar." },
+      suertudo: { id:"suertudo", name:"Suertudo", badge:"SUERTE", top:"#bbf7d0", side:"#34d399", edge:"#047857", desc:"Al puntuar: 1 de 3 de dar +20 Multi y 1 de 5 de dar +$8." }
+    };
+
+    const EDITION_DESC = {
+      foil: "Edición Foil: suma +50 Fichas extra.",
+      holo: "Edición Holo: suma +10 Multi extra.",
+      poly: "Edición Policromo: multiplica ×1.5 tu Multi."
     };
 
     const HAND_TYPES = [
-      { id:"quintilla",     name:"Quintilla",     baseChips:100, baseMult:10, upChips:55, upMult:5, drink:"Sotol Imperial",   desc:"5 iguales" },
-      { id:"poker",         name:"Póker",         baseChips:65,  baseMult:6,  upChips:35, upMult:3, drink:"Bacanora Añejo",   desc:"4 iguales" },
-      { id:"full",          name:"Full",          baseChips:50,  baseMult:4,  upChips:30, upMult:2, drink:"Mezcal Tobalá",    desc:"Tercia + Par" },
-      { id:"corrida",       name:"Corrida",       baseChips:45,  baseMult:4,  upChips:25, upMult:3, drink:"Tequila Reposado", desc:"5 seguidas" },
-      { id:"corrida_chica", name:"Corrida Chica", baseChips:35,  baseMult:3,  upChips:20, upMult:2, drink:"Raicilla Sierra",  desc:"4 seguidas" },
-      { id:"tercia",        name:"Tercia",        baseChips:30,  baseMult:3,  upChips:20, upMult:2, drink:"Pulque Curado",    desc:"3 iguales" },
-      { id:"doble_par",     name:"Doble Par",     baseChips:20,  baseMult:2,  upChips:15, upMult:1, drink:"Charanda",         desc:"2 pares" },
-      { id:"par",           name:"Par",           baseChips:10,  baseMult:2,  upChips:15, upMult:1, drink:"Tepache Fresco",   desc:"2 iguales" },
-      { id:"alta",          name:"Pachuca",       baseChips:5,   baseMult:1,  upChips:10, upMult:1, drink:"Horchata",         desc:"Dado mayor" }
+      { id:"quintilla",     name:"Quintilla",     baseChips:100, baseMult:10, upChips:55, upMult:5, drink:"Sotol Imperial",   desc:"5 dados iguales" },
+      { id:"poker",         name:"Póker",         baseChips:65,  baseMult:6,  upChips:35, upMult:3, drink:"Bacanora Añejo",   desc:"4 dados iguales" },
+      { id:"full",          name:"Full",          baseChips:50,  baseMult:4,  upChips:30, upMult:2, drink:"Mezcal Tobalá",    desc:"1 Tercia + 1 Par" },
+      { id:"corrida",       name:"Corrida",       baseChips:45,  baseMult:4,  upChips:25, upMult:3, drink:"Tequila Reposado", desc:"5 caras en escalera" },
+      { id:"corrida_chica", name:"Corrida Chica", baseChips:35,  baseMult:3,  upChips:20, upMult:2, drink:"Raicilla Sierra",  desc:"4 caras en escalera" },
+      { id:"tercia",        name:"Tercia",        baseChips:30,  baseMult:3,  upChips:20, upMult:2, drink:"Pulque Curado",    desc:"3 dados iguales" },
+      { id:"doble_par",     name:"Doble Par",     baseChips:20,  baseMult:2,  upChips:15, upMult:1, drink:"Charanda",         desc:"2 pares distintos" },
+      { id:"par",           name:"Par",           baseChips:10,  baseMult:2,  upChips:15, upMult:1, drink:"Tepache Fresco",   desc:"2 dados iguales" },
+      { id:"alta",          name:"Pachuca",       baseChips:5,   baseMult:1,  upChips:10, upMult:1, drink:"Horchata",         desc:"Solo puntúa el dado mayor" }
     ];
     const HAND_MAP = Object.fromEntries(HAND_TYPES.map(h => [h.id, h]));
 
     const ANTE_BASE_SCORES = [0, 500, 1600, 4800, 14000, 40000, 115000, 320000, 900000];
 
     const BOSS_BLINDS = [
-      { id:"el_muro",       name:"El Muro",       mult:3.0,  desc:"Objetivo colosal (×3.0)." },
-      { id:"sin_ases",      name:"La Ley Seca",   mult:2.25, desc:"Los Ases quedan anulados." },
-      { id:"cubilete_roto", name:"Cubilete Roto", mult:2.25, desc:"Solo 1 Re-tiro en esta Ciega." },
-      { id:"impuesto",      name:"Mordida",       mult:2.25, desc:"Pierdes $1 por cada Re-tiro." },
-      { id:"sin_repetir",   name:"Mesa Exigente", mult:2.25, desc:"Sin repetir tipo de jugada." },
-      { id:"dado_maldito",  name:"Dado de Plomo", mult:2.25, desc:"Dado #1 bloqueado siempre." },
-      { id:"mano_fria",     name:"Mano Fría",     mult:2.25, desc:"Multi base a la mitad." },
-      { id:"apuesta_alta",  name:"Todo o Nada",   mult:2.4,  desc:"-1 Mano, +$4 extra al vencer." }
+      { id:"el_muro",       name:"El Muro",       mult:3.0,  desc:"Meta gigante (×3.0 de puntaje).", detail:"¡Pared de piedra! Necesitas el triple (×3.0) del puntaje base para superar esta Ciega." },
+      { id:"sin_ases",      name:"La Ley Seca",   mult:2.25, desc:"Todos los Ases quedan anulados.", detail:"¡Prohibidos los Ases! Ningún As suma Fichas, activa su material ni dispara Amuletos." },
+      { id:"cubilete_roto", name:"Cubilete Roto", mult:2.25, desc:"Solo tienes 1 Re-tiro en esta Ciega.", detail:"¡Cubilete agrietado! Tus Re-tiros se reducen a solo 1 para toda esta Ciega." },
+      { id:"impuesto",      name:"Mordida",       mult:2.25, desc:"Pierdes $1 por cada Re-tiro usado.", detail:"¡Cobro de piso! Cada vez que pulses Re-tirar pierdes $1 (puedes seguir tirando con $0)." },
+      { id:"sin_repetir",   name:"Mesa Exigente", mult:2.25, desc:"No puedes repetir tipo de jugada.", detail:"¡Sin repetir! Cada jugada (Par, Tercia, Full, etc.) solo puede jugarse una vez en esta Ciega." },
+      { id:"dado_maldito",  name:"Dado de Plomo", mult:2.25, desc:"Dado #1 bloqueado en cada mano.", detail:"¡Dado pesado! Tu Dado #1 empieza fijo (PLOMO) en cada mano y no puedes soltarlo ni girarlo." },
+      { id:"mano_fria",     name:"Mano Fría",     mult:2.25, desc:"Multi base dividido a la mitad.", detail:"¡Mesa helada! El Multiplicador base de cualquier jugada que armes se divide entre 2." },
+      { id:"apuesta_alta",  name:"Todo o Nada",   mult:2.4,  desc:"-1 Mano, pero ganas +$4 extra.", detail:"¡A todo o nada! Tienes 1 Mano menos en esta Ciega, pero si ganas cobras +$4 adicionales." }
     ];
 
     const SKIP_TAGS = [
-      { id:"tag_money",  name:"Bolsillo Lleno", desc:"+$12 al instante.", icon:"gold" },
-      { id:"tag_rare",   name:"Amuleto Raro",   desc:"1 Amuleto Raro gratis.", icon:"star" },
-      { id:"tag_level",  name:"Brindis Doble",  desc:"+2 niveles al azar.", icon:"mezcal" },
-      { id:"tag_glass",  name:"Toque Vidrio",   desc:"1 dado → Vidrio (×2M).", icon:"glass" },
-      { id:"tag_loaded", name:"Mano Cargada",   desc:"Carga 2 dados con As.", icon:"spade" }
+      { id:"tag_money",  name:"Bolsillo Lleno", desc:"Recibes +$12 al instante.", icon:"gold" },
+      { id:"tag_rare",   name:"Amuleto Raro",   desc:"Obtienes 1 Amuleto Raro gratis.", icon:"star" },
+      { id:"tag_level",  name:"Brindis Doble",  desc:"+2 niveles a una jugada al azar.", icon:"mezcal" },
+      { id:"tag_glass",  name:"Toque Vidrio",   desc:"1 dado al azar → Vidrio (×2 Multi).", icon:"glass" },
+      { id:"tag_loaded", name:"Mano Cargada",   desc:"Carga la cara menor de 2 dados con As.", icon:"spade" }
     ];
 
     const VOUCHERS = [
-      { id:"v_reroll",   name:"Cubilete Cuero",   cost:9,  desc:"+2 Tiros por Ciega." },
-      { id:"v_hand",     name:"Mano de Acero",    cost:10, desc:"+1 Mano por Ciega." },
-      { id:"v_slot",     name:"Mesa VIP",         cost:10, desc:"+1 ranura de Amuleto." },
-      { id:"v_interest", name:"Banco Cantina",    cost:9,  desc:"Interés máx sube a $10." },
-      { id:"v_shop",     name:"Trato Compadre",   cost:8,  desc:"Mezcales y Lotería -$1." },
-      { id:"v_consum",   name:"Bolsa Terciopelo", cost:8,  desc:"+1 ranura de Lotería." }
+      { id:"v_reroll",   name:"Cubilete Cuero",   cost:9,  desc:"Ganas +2 Re-tiros extra en cada Ciega." },
+      { id:"v_hand",     name:"Mano de Acero",    cost:10, desc:"Ganas +1 Mano extra en cada Ciega." },
+      { id:"v_slot",     name:"Mesa VIP",         cost:10, desc:"+1 espacio permanente para Amuletos." },
+      { id:"v_interest", name:"Banco Cantina",    cost:9,  desc:"El interés al cobrar sube su tope a $10." },
+      { id:"v_shop",     name:"Trato Compadre",   cost:8,  desc:"Mezcales y Lotería cuestan $1 menos." },
+      { id:"v_consum",   name:"Bolsa Terciopelo", cost:8,  desc:"+1 espacio en tu bolsa de Lotería." }
     ];
 
     const LOTERIA_CARDS = [
-      { id:"lot_sol",      name:"El Sol",      cost:4, icon:"gold",   needsDie:true,  desc:"Dado → Oro (+$3)." },
-      { id:"lot_diablo",   name:"El Diablito", cost:4, icon:"fire",   needsDie:true,  desc:"Dado → Fuego (+6M)." },
-      { id:"lot_dama",     name:"La Dama",     cost:5, icon:"glass",  needsDie:true,  desc:"Dado → Vidrio (×2M)." },
-      { id:"lot_valiente", name:"El Valiente", cost:5, icon:"shield", needsDie:true,  desc:"Dado → Acero (×1.5M)." },
-      { id:"lot_estrella", name:"La Estrella", cost:4, icon:"star",   needsDie:true,  desc:"Dado → Marfil (+40F)." },
-      { id:"lot_mundo",    name:"El Mundo",    cost:4, icon:"club",   needsDie:true,  desc:"Dado → Suertudo." },
-      { id:"lot_corona",   name:"La Corona",   cost:5, icon:"crown",  needsDie:true,  desc:"Cara baja → As." },
-      { id:"lot_alacran",  name:"El Alacrán",  cost:5, icon:"spade",  needsDie:true,  desc:"2 caras bajas → alta." },
-      { id:"lot_mano",     name:"La Mano",     cost:4, icon:"gold",   needsDie:false, desc:"Duplica $ (máx +$18)." },
-      { id:"lot_muerte",   name:"La Muerte",   cost:5, icon:"skull",  needsDie:false, desc:"+1 Nv a 2 jugadas top." }
+      { id:"lot_sol",      name:"El Sol",      cost:4, icon:"gold",   needsDie:true,  desc:"Vuelve 1 dado de Oro (+$3 al puntuar)." },
+      { id:"lot_diablo",   name:"El Diablito", cost:4, icon:"fire",   needsDie:true,  desc:"Vuelve 1 dado de Fuego (+6 Multi)." },
+      { id:"lot_dama",     name:"La Dama",     cost:5, icon:"glass",  needsDie:true,  desc:"Vuelve 1 dado de Vidrio (×2 Multi)." },
+      { id:"lot_valiente", name:"El Valiente", cost:5, icon:"shield", needsDie:true,  desc:"Vuelve 1 dado de Acero (×1.5 Multi)." },
+      { id:"lot_estrella", name:"La Estrella", cost:4, icon:"star",   needsDie:true,  desc:"Vuelve 1 dado de Marfil (+40 Fichas)." },
+      { id:"lot_mundo",    name:"El Mundo",    cost:4, icon:"club",   needsDie:true,  desc:"Dado Suertudo (+20 Multi o +$8)." },
+      { id:"lot_corona",   name:"La Corona",   cost:5, icon:"crown",  needsDie:true,  desc:"Cambia la cara menor de 1 dado a As." },
+      { id:"lot_alacran",  name:"El Alacrán",  cost:5, icon:"spade",  needsDie:true,  desc:"Sube 2 caras bajas de 1 dado a su mayor." },
+      { id:"lot_mano",     name:"La Mano",     cost:4, icon:"gold",   needsDie:false, desc:"Duplica tu dinero (hasta +$18 máx.)." },
+      { id:"lot_muerte",   name:"La Muerte",   cost:5, icon:"skull",  needsDie:false, desc:"+1 nivel a tus 2 jugadas más usadas." }
     ];
 
     const AMULETO_DEFS = [
-      { id:"cantinero",     name:"El Cantinero",   rarity:"comun",      cost:4, icon:"hat",     desc:"+5 Multi siempre." },
-      { id:"as_oros",       name:"As de Oros",     rarity:"comun",      cost:5, icon:"spade",   desc:"Cada As: +30F y +4M." },
-      { id:"la_corona",     name:"Sangre Real",    rarity:"comun",      cost:5, icon:"crown",   desc:"Cada K o Q: +5 Multi." },
-      { id:"diez_rojo",     name:"Diez de Fuego",  rarity:"comun",      cost:4, icon:"diamond", desc:"Cada 10: +25F y +4M." },
-      { id:"negra_suerte",  name:"La Negra",       rarity:"comun",      cost:4, icon:"club",    desc:"Cada 9: +45F y +3M." },
-      { id:"par_reyes",     name:"Par Compadre",   rarity:"comun",      cost:4, icon:"dice",    desc:"+12 Multi si hay Par." },
-      { id:"trio_norteno",  name:"Trío Norteño",   rarity:"comun",      cost:5, icon:"dice",    desc:"+18 Multi si hay Tercia." },
-      { id:"salpicon",      name:"Salpicón",       rarity:"comun",      cost:5, icon:"star",    desc:"Todos los 5 dados puntúan." },
-      { id:"mano_firme",    name:"Mano Firme",     rarity:"comun",      cost:5, icon:"shield",  desc:"+3M por Tiro restante." },
-      { id:"plomo_alto",    name:"Casta Alta",     rarity:"comun",      cost:5, icon:"crown",   desc:"+90F si todos son J,Q,K,A." },
-      { id:"principiante",  name:"Suerte Novata",  rarity:"comun",      cost:4, icon:"club",    desc:"+75F si jugada es Nv.1." },
-      { id:"bola_fuego",    name:"Bola de Nieve",  rarity:"poco_comun", cost:6, icon:"fire",    desc:"+15F perm. por mano." },
-      { id:"acumulador",    name:"El Terco",       rarity:"poco_comun", cost:6, icon:"dice",    desc:"+2M perm. por Re-tiro." },
-      { id:"alcancia",      name:"Alcancía",       rarity:"poco_comun", cost:6, icon:"gold",    desc:"+2 Multi por cada $5." },
-      { id:"midas",         name:"Compadre Rico",  rarity:"poco_comun", cost:6, icon:"gold",    desc:"+$4 extra al vencer Ciega." },
-      { id:"escalera",      name:"Escalera Cielo", rarity:"poco_comun", cost:6, icon:"star",    desc:"+60F y +24M en Corrida." },
-      { id:"cubilete_carg", name:"Tiro Limpio",    rarity:"poco_comun", cost:6, icon:"shield",  desc:"×2.2M sin usar Re-tiros." },
-      { id:"ultimo_aliento",name:"Último Aliento", rarity:"poco_comun", cost:7, icon:"fire",    desc:"×2.5M en tu última Mano." },
-      { id:"full_cantina",  name:"Casa Llena",     rarity:"poco_comun", cost:7, icon:"hat",     desc:"×2.5 Multi si juegas Full." },
-      { id:"loteria_x3",    name:"La Lotería",     rarity:"poco_comun", cost:6, icon:"star",    desc:"1 en 3 de dar ×3 Multi." },
-      { id:"mezcalero",     name:"El Mezcalero",   rarity:"raro",       cost:8, icon:"mezcal",  desc:"×0.25M por Mezcal bebido." },
-      { id:"poker_ases",    name:"Póker Reyes",    rarity:"raro",       cost:8, icon:"crown",   desc:"×3.5M en Póker/Quintilla." },
-      { id:"eco",           name:"Eco Cubilete",   rarity:"raro",       cost:8, icon:"dice",    desc:"Re-activa el 1er dado." },
-      { id:"doble_fondo",   name:"Doble Fondo",    rarity:"raro",       cost:9, icon:"glass",   desc:"Re-activa dados mejorados." },
-      { id:"la_catrina",    name:"La Catrina",     rarity:"raro",       cost:8, icon:"skull",   desc:"×1.5M; +×0.5 por Vidrio roto." },
-      { id:"vacio",         name:"El Solitario",   rarity:"raro",       cost:8, icon:"hat",     desc:"×1.5M por ranura vacía." },
-      { id:"as_manga",      name:"As en Manga",    rarity:"legendario", cost:11,icon:"spade",   desc:"Los Ases son COMODINES." },
-      { id:"el_espejo",     name:"El Espejo",      rarity:"legendario", cost:11,icon:"mirror",  desc:"Copia el Amuleto derecho." }
+      { id:"cantinero",     name:"El Cantinero",   rarity:"comun",      cost:4, icon:"hat",     desc:"Suma +5 Multi en cada mano que juegues." },
+      { id:"as_oros",       name:"As de Oros",     rarity:"comun",      cost:5, icon:"spade",   desc:"Cada As que puntúa suma +30 Fichas y +4 Multi." },
+      { id:"la_corona",     name:"Sangre Real",    rarity:"comun",      cost:5, icon:"crown",   desc:"Cada Rey (K) o Reina (Q) puntuado da +5 Multi." },
+      { id:"diez_rojo",     name:"Diez de Fuego",  rarity:"comun",      cost:4, icon:"diamond", desc:"Cada 10 (Rojas) puntuado da +25 Fichas y +4 Multi." },
+      { id:"negra_suerte",  name:"La Negra",       rarity:"comun",      cost:4, icon:"club",    desc:"Cada 9 (Negras) puntuado da +45 Fichas y +3 Multi." },
+      { id:"par_reyes",     name:"Par Compadre",   rarity:"comun",      cost:4, icon:"dice",    desc:"Suma +12 Multi si tu jugada incluye un Par." },
+      { id:"trio_norteno",  name:"Trío Norteño",   rarity:"comun",      cost:5, icon:"dice",    desc:"Suma +18 Multi si tu jugada incluye una Tercia." },
+      { id:"salpicon",      name:"Salpicón",       rarity:"comun",      cost:5, icon:"star",    desc:"Los 5 dados siempre puntúan, aunque no combinen." },
+      { id:"mano_firme",    name:"Mano Firme",     rarity:"comun",      cost:5, icon:"shield",  desc:"Suma +3 Multi por cada Re-tiro que te sobre." },
+      { id:"plomo_alto",    name:"Casta Alta",     rarity:"comun",      cost:5, icon:"crown",   desc:"+90 Fichas si todos los puntuados son J, Q, K o As." },
+      { id:"principiante",  name:"Suerte Novata",  rarity:"comun",      cost:4, icon:"club",    desc:"Suma +75 Fichas si tu jugada está en Nivel 1." },
+      { id:"bola_fuego",    name:"Bola de Nieve",  rarity:"poco_comun", cost:6, icon:"fire",    desc:"Gana +15 Fichas permanentes por cada mano jugada." },
+      { id:"acumulador",    name:"El Terco",       rarity:"poco_comun", cost:6, icon:"dice",    desc:"Gana +2 Multi permanentes cada vez que Re-tiras." },
+      { id:"alcancia",      name:"Alcancía",       rarity:"poco_comun", cost:6, icon:"gold",    desc:"Suma +2 Multi por cada $5 que tengas ahorrados." },
+      { id:"midas",         name:"Compadre Rico",  rarity:"poco_comun", cost:6, icon:"gold",    desc:"Te da +$4 extra al cobrar tras vencer una Ciega." },
+      { id:"escalera",      name:"Escalera Cielo", rarity:"poco_comun", cost:6, icon:"star",    desc:"+60 Fichas y +24 Multi en Corrida o Corrida Chica." },
+      { id:"cubilete_carg", name:"Tiro Limpio",    rarity:"poco_comun", cost:6, icon:"shield",  desc:"Multiplica ×2.2 Multi si no usaste Re-tiros." },
+      { id:"ultimo_aliento",name:"Último Aliento", rarity:"poco_comun", cost:7, icon:"fire",    desc:"Multiplica ×2.5 Multi en tu última Mano de la Ciega." },
+      { id:"full_cantina",  name:"Casa Llena",     rarity:"poco_comun", cost:7, icon:"hat",     desc:"Multiplica ×2.5 tu Multi cuando juegas un Full." },
+      { id:"loteria_x3",    name:"La Lotería",     rarity:"poco_comun", cost:6, icon:"star",    desc:"Probabilidad de 1 en 3 de dar ×3 Multi." },
+      { id:"mezcalero",     name:"El Mezcalero",   rarity:"raro",       cost:8, icon:"mezcal",  desc:"Gana +×0.25 Multi por cada Mezcal bebido (base ×1)." },
+      { id:"poker_ases",    name:"Póker Reyes",    rarity:"raro",       cost:8, icon:"crown",   desc:"Multiplica ×3.5 tu Multi en Póker o Quintilla." },
+      { id:"eco",           name:"Eco Cubilete",   rarity:"raro",       cost:8, icon:"dice",    desc:"El 1er dado que puntúa vuelve a puntuar 1 vez más." },
+      { id:"doble_fondo",   name:"Doble Fondo",    rarity:"raro",       cost:9, icon:"glass",   desc:"Cada dado con material especial puntúa 1 vez más." },
+      { id:"la_catrina",    name:"La Catrina",     rarity:"raro",       cost:8, icon:"skull",   desc:"×1.5 Multi; sube +×0.5 por cada Vidrio que se rompa." },
+      { id:"vacio",         name:"El Solitario",   rarity:"raro",       cost:8, icon:"hat",     desc:"×1.5 Multi base y ×1.5 extra por cada espacio libre." },
+      { id:"as_manga",      name:"As en Manga",    rarity:"legendario", cost:11,icon:"spade",   desc:"Todos los Ases son comodines (toman cualquier cara)." },
+      { id:"el_espejo",     name:"El Espejo",      rarity:"legendario", cost:11,icon:"mirror",  desc:"Copia el efecto del Amuleto colocado a su derecha." }
     ];
     const AMULETO_MAP = Object.fromEntries(AMULETO_DEFS.map(a => [a.id, a]));
 
@@ -2562,6 +2660,7 @@
     function clearRun() { try { localStorage.removeItem("cubiletro_save_v4"); } catch (_) {} }
 
     function showMenu() {
+      if (typeof hideBossIntro === "function") hideBossIntro(false);
       if (typeof IntroDrop !== "undefined") IntroDrop.stop();
       screenMode = "menu"; flamesHot = false; selectedJokerUid = null;
       document.getElementById("menu-screen").classList.remove("hidden");
@@ -2994,6 +3093,15 @@
         this.rolling = false; this.shake = 0; IntroDrop.stop();
       },
 
+      prepareDrop() {
+        this.cupAnim = 0; this.rolling = true; this.shake = 0; IntroDrop.stop();
+        for (let i = 0; i < 5; i++) {
+          const p = this.dicePhys[i];
+          p.mode = "drop"; p.settled = false; p.elapsed = -999;
+        }
+        renderHUD(); updatePlayButtons();
+      },
+
       // Dramatic staggered gravity drop from the very top of the screen onto the felt when a Blind starts!
       dropDice(indices) {
         this.cupAnim = 0; this.rolling = true; this.shake = 0; Sound.shakeCup(); vibrate(20);
@@ -3334,13 +3442,56 @@
       el.appendChild(b); setTimeout(() => b.remove(), 740);
     }
 
+    let bossIntroTimer = null, bossIntroDoneCb = null;
+    function hideBossIntro(triggerCb = true) {
+      const el = document.getElementById("boss-intro");
+      clearTimeout(bossIntroTimer); bossIntroTimer = null;
+      const cb = bossIntroDoneCb; bossIntroDoneCb = null;
+      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+      if (triggerCb && typeof cb === "function") cb();
+    }
+    function showBossIntro(boss, target, reward, onDone) {
+      hideBossIntro(false);
+      const el = document.getElementById("boss-intro");
+      if (!el || !boss) { if (onDone) onDone(); return; }
+      bossIntroDoneCb = onDone;
+      const durMs = 4200;
+      const anteLbl = state.endless ? `INFINITO · MESA ${state.ante}` : `MESA ${state.ante}/8`;
+      el.innerHTML = `
+        <div class="boss-intro-card">
+          <div class="boss-intro-badge">★ CIEGA JEFE · ${anteLbl} ★</div>
+          <div class="boss-intro-name">${boss.name}</div>
+          <div class="boss-intro-rule">
+            <div class="boss-intro-rule-lbl">★ RETO / DESVENTAJA ★</div>
+            <div class="boss-intro-rule-txt">${boss.detail || boss.desc}</div>
+          </div>
+          <div class="boss-intro-meta">
+            <span>Objetivo: <strong style="color:#fe5f55;">${target.toLocaleString("es-MX")}</strong></span>
+            <span>Premio: <strong style="color:#f5c33b;">+$${reward}</strong></span>
+          </div>
+          <div class="boss-intro-bar"><div id="boss-intro-fill" class="boss-intro-bar-fill"></div></div>
+          <div class="boss-intro-hint">Toca la pantalla para empezar ahora</div>
+        </div>
+      `;
+      el.classList.remove("hidden");
+      const fill = document.getElementById("boss-intro-fill");
+      if (fill) {
+        fill.style.transition = "none"; fill.style.transform = "scaleX(1)";
+        void fill.offsetWidth;
+        fill.style.transition = `transform ${durMs}ms linear`;
+        fill.style.transform = "scaleX(0)";
+      }
+      el.onclick = () => { Sound.uiBtn(); hideBossIntro(true); };
+      bossIntroTimer = setTimeout(() => hideBossIntro(true), durMs);
+    }
+
     function startNewRun(deckId) {
-      IntroDrop.stop();
+      hideBossIntro(false); IntroDrop.stop();
       Sound.newRun(); state = createInitialState(deckId); saveRun(); closeModal(); showGame();
     }
 
     function startBlind() {
-      IntroDrop.stop();
+      hideBossIntro(false); IntroDrop.stop();
       const meta = getBlindMeta();
       if (state.blindIdx === 2) Sound.bossEnter(); else Sound.blindSelect();
       state.phase = "playing"; state.currentScore = 0;
@@ -3348,7 +3499,15 @@
       state.handsLeft = state.baseHands - (isBossActive("apuesta_alta") ? 1 : 0);
       state.rerollsLeft = isBossActive("cubilete_roto") ? 1 : state.baseRerolls;
       state.rerollsUsedThisHand = 0; state.blindPlayedHands = []; flamesHot = false; selectedJokerUid = null;
-      rollFreshHand(); saveRun(); render(); Arena.dropDice([0,1,2,3,4]);
+      rollFreshHand(); saveRun(); render();
+      if (meta.boss) {
+        Arena.prepareDrop();
+        showBossIntro(meta.boss, state.targetScore, meta.reward, () => {
+          if (screenMode === "game" && state && state.phase === "playing") Arena.dropDice([0,1,2,3,4]);
+        });
+      } else {
+        Arena.dropDice([0,1,2,3,4]);
+      }
     }
 
     function rollFreshHand() {
@@ -3709,8 +3868,9 @@
           <div style="font-size:15px;color:#f5c33b;">${def.name} ${am.edition ? `[${am.edition.toUpperCase()}]` : ""}</div>
           <button id="pop-close" class="bal-btn btn-slate" style="padding:2px 7px;font-size:11px;">✕</button>
         </div>
-        <div class="bal-well" style="padding:6px 8px;font-size:12px;color:#fff;">
-          ${def.desc} ${live ? `<span style="color:#fe5f55;margin-left:6px;">(${live})</span>` : ""}
+        <div class="bal-well" style="padding:6px 8px;font-size:12px;color:#fff;line-height:1.22;">
+          <div>${def.desc} ${live ? `<span style="color:#fe5f55;margin-left:4px;">(Actual: ${live})</span>` : ""}</div>
+          ${am.edition && EDITION_DESC[am.edition] ? `<div style="font-size:11px;color:#8be0ff;margin-top:3px;">★ ${EDITION_DESC[am.edition]}</div>` : ""}
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;padding-bottom:4px;">
           <button id="pop-left" ${idx===0?"disabled":""} class="bal-btn btn-blue" style="padding:5px;font-size:12px;">◀ Izq</button>
@@ -3768,11 +3928,11 @@
                 <div style="font-size:clamp(9px,1.1vw,10px);color:#98aab5;">Puntaje mínimo</div>
                 <div style="font-size:clamp(15px,2.2vw,20px);color:#fe5f55;text-shadow:0 2px 0 #000;line-height:1;">${target.toLocaleString("es-MX")}</div>
                 <div style="font-size:clamp(10px,1.2vw,12px);color:#f5c33b;">${"$".repeat(Math.min(5, reward))} (+$${reward})</div>
-                ${idx===2 ? `<div style="font-size:clamp(8px,1.05vw,10px);color:#ffd5d1;text-align:center;line-height:1.05;">${state.anteBoss.desc}</div>` : ""}
+                ${idx===2 ? `<div style="font-size:clamp(8px,1.05vw,10px);color:#ffd5d1;text-align:center;line-height:1.08;">${state.anteBoss.desc}</div>` : ""}
               </div>
               ${tag ? (cur
-                ? `<button id="btn-skip-blind" class="bal-btn btn-red" style="padding:4px;font-size:clamp(9px,1.15vw,11px);width:100%;">Saltar: ${tag.name}</button>`
-                : `<div class="bal-deep" style="padding:3px;text-align:center;font-size:clamp(9px,1.1vw,10px);color:#f5c33b;">${tag.name}</div>`)
+                ? `<button id="btn-skip-blind" class="bal-btn btn-red" style="padding:4px;font-size:clamp(9px,1.1vw,11px);width:100%;">Saltar: ${tag.name}<span style="font-size:clamp(7.5px,0.92vw,9px);opacity:0.92;margin-top:1px;">${tag.desc}</span></button>`
+                : `<div class="bal-deep" style="padding:3px 4px;text-align:center;font-size:clamp(8px,1vw,9.5px);color:#f5c33b;line-height:1.08;">${tag.name}<div style="color:#98aab5;font-size:clamp(7.5px,0.9vw,8.5px);">${tag.desc}</div></div>`)
                 : `<div class="bal-deep" style="padding:3px;text-align:center;font-size:clamp(9px,1.1vw,10px);color:#fe5f55;">JEFE DE MESA</div>`}
             </div>`;
         }).join("");
@@ -3812,7 +3972,7 @@
             <div class="bal-well" style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,1.4vw,14px);">
               <div style="display:flex;justify-content:space-between;"><span>${c.blindName}</span><span style="color:#f5c33b;">+$${c.blindReward}</span></div>
               <div style="display:flex;justify-content:space-between;"><span>Manos sobrantes (${c.handsBonus})</span><span style="color:#f5c33b;">+$${c.handsBonus}</span></div>
-              <div style="display:flex;justify-content:space-between;"><span>Interés ($1 / $5)</span><span style="color:#f5c33b;">+$${c.interest}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Interés ($1 por cada $5)</span><span style="color:#f5c33b;">+$${c.interest}</span></div>
               ${c.midasBonus > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Compadre Rico</span><span style="color:#f5c33b;">+$${c.midasBonus}</span></div>` : ""}
             </div>
           </div>
@@ -3836,7 +3996,7 @@
                     </div>
                     <span class="price-pill">$${it.buyPrice}</span>
                   </div>
-                  <div style="font-size:clamp(8px,1.05vw,10px);color:#bfd1de;line-height:1.08;">${def.desc}</div>
+                  <div style="font-size:clamp(8px,1.02vw,9.5px);color:#bfd1de;line-height:1.08;">${def.desc}${it.edition && EDITION_DESC[it.edition] ? ` <span style="color:#8be0ff;">(${EDITION_DESC[it.edition]})</span>` : ""}</div>
                   <button data-buy-am="${it.uid}" ${!ok?"disabled":""} class="bal-btn btn-orange" style="padding:3px;font-size:clamp(9px,1.2vw,11px);width:100%;">COMPRAR</button>
                 </div>`;
             }).join("")
@@ -3851,7 +4011,7 @@
                 <span class="price-pill">$${d.cost}</span>
               </div>
               <div style="font-size:clamp(10px,1.25vw,12px);color:#fff;line-height:1.05;">${h.name}</div>
-              <div style="font-size:clamp(8px,1.05vw,10px);color:#bfd1de;">+${h.upChips}F / +${h.upMult}M</div>
+              <div style="font-size:clamp(8px,0.98vw,9.5px);color:#bfd1de;line-height:1.06;">Sube a Nv.${lvl+1}: +${h.upChips} Fichas y +${h.upMult} Multi.</div>
               <button data-buy-drink="${d.uid}" ${state.money<d.cost?"disabled":""} class="bal-btn btn-blue" style="padding:3px;font-size:clamp(9px,1.15vw,11px);width:100%;">BEBER</button>
             </div>`;
         }).join("");
@@ -4078,10 +4238,11 @@
           <div class="modal-title">REGLAS DE CUBILETRO</div>
           <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
         </div>
-        <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:15px;">
-          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (9 Picas negras, 10 Corazones rojos, Joto azul, Reina verde, Rey rojo y As de Picas). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
-          <div class="bal-well" style="padding:10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Cada jugada suma Fichas base + dados puntuados + tus Amuletos (izq. a der.) multiplicado por Multi.</div>
-          <div class="bal-well" style="padding:10px;"><span style="color:#fe5f55;">3. LA CANTINA:</span> Compra Amuletos, bebe Mezcales para subir niveles y usa Cartas de Lotería para cargar caras o mejorar tus 5 dados.</div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.25;">
+          <div class="bal-well" style="padding:9px 10px;"><span style="color:#f5c33b;">1. TUS 5 DADOS:</span> Cada dado tiene 6 caras tradicionales: 9 Picas negras (+9), 10 Corazones rojos (+10), Joto azul (+11), Reina verde (+12), Rey rojo (+13) y As de Picas (+15). Toca dados para <b>Guardarlos</b> y pulsa <b>Re-tirar</b> para girar los demás.</div>
+          <div class="bal-well" style="padding:9px 10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Al pulsar <b>Jugar Mano</b> sumas las Fichas de la jugada + cada dado que puntúa + tus Amuletos (de izquierda a derecha), y todo se multiplica por tu <b>Multi</b>.</div>
+          <div class="bal-well" style="padding:9px 10px;"><span style="color:#3eb56c;">3. AMULETOS Y EDICIONES:</span> Los Amuletos (comodines) potencian tus jugadas y se activan de izquierda a derecha; tócalos para leer su efecto, reordenarlos o venderlos. Los especiales traen edición: <b>Foil</b> (+50 Fichas), <b>Holo</b> (+10 Multi) o <b>Policromo</b> (×1.5 Multi).</div>
+          <div class="bal-well" style="padding:9px 10px;"><span style="color:#fe5f55;">4. LA CANTINA Y CIEGAS JEFE:</span> Entre Ciegas compra Amuletos, bebe <b>Mezcales</b> para subir el nivel de tus jugadas, y usa <b>Cartas de Lotería</b> para mejorar materiales o caras. Cada tercera ronda trae una <b>Ciega Jefe</b> con un reto especial.</div>
         </div>
       `);
     }
@@ -4260,6 +4421,7 @@
     });
 
     window.onAndroidBack = () => {
+      if (bossIntroTimer) { Sound.uiBtn(); hideBossIntro(true); return true; }
       if (isModalOpen()) { closeModal(); return true; }
       if (selectedJokerUid) { selectedJokerUid = null; renderTrays(); return true; }
       if (screenMode === "game" && !isAnimating) { openOptionsModal(true); return true; }
@@ -4267,6 +4429,9 @@
     };
 
     window.addEventListener("keydown", (e) => {
+      if (bossIntroTimer && (e.key === "Escape" || e.key === "Enter" || e.code === "Space")) {
+        e.preventDefault(); Sound.uiBtn(); hideBossIntro(true); return;
+      }
       if (isAnimating) return;
       if (e.key === "Escape") {
         if (isModalOpen()) closeModal();

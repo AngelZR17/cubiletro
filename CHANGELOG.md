@@ -2,6 +2,14 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.13] - 2027-01-01 (`versionCode 18`)
+### Añadido
+- **Anuncio de reto/desventaja al iniciar la Ciega Jefe (`#boss-intro`)**: al elegir una Ciega Jefe aparece una tarjeta destacada durante ~4.2 segundos (con barra de cuenta regresiva y opción de tocar o pulsar Back/Espacio/Enter para empezar al instante) que muestra el nombre del Jefe, la explicación completa de su desventaja, el puntaje objetivo y el premio; al cerrarse, caen los 5 dados desde lo alto de la pantalla.
+
+### Mejorado
+- **Descripciones mucho más claras en todo el juego**: se reescribieron los textos de los 28 Amuletos (comodines), las 10 Cartas de Lotería, los 7 materiales de dado, los 6 Vales, los 4 Cubiletes, los 8 Jefes, las 9 jugadas, los Mezcales y el modal de Reglas eliminando abreviaturas confusas (`F`/`M`) por explicaciones directas (`Fichas`, `Multi`, `Re-tiros`).
+- **Más contexto en pantalla**: ahora se explica también el efecto de las ediciones especiales (**Foil**, **Holo**, **Policromo**) tanto en La Cantina como al tocar un Amuleto, y se muestra el premio exacto de cada etiqueta al **Saltar** Ciega.
+
 ## [v4.12] - 2027-01-01 (`versionCode 17`)
 ### Cambiado
 - **Animación de caída exclusiva al iniciar cada Ciega**: se retiró la lluvia de dados sobre la pantalla de selección de Ciegas (dejándola totalmente limpia) y ahora los 5 dados caen sin recorte desde el borde superior de toda la pantalla directamente hasta sus casillas sobre el tapete justo al pulsar **ELEGIR** en una Ciega, con física de gravedad, sombras crecientes, 3 rebotes con chispas doradas y micro-vibración de mesa.
