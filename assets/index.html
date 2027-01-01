@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.5 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.6 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -1006,7 +1006,7 @@
         <span class="logo-chunk">CUBI</span>
         <div class="logo-center-card">
           <div class="logo-card-corner" style="text-align:left;">A</div>
-          <canvas id="menu-logo-ace" width="54" height="54" style="width:72%;height:auto;"></canvas>
+          <canvas id="menu-logo-ace" width="64" height="64" style="width:76%;height:auto;"></canvas>
           <div class="logo-card-corner" style="text-align:right;transform:rotate(180deg);">A</div>
         </div>
         <span class="logo-chunk">LETRO</span>
@@ -1756,56 +1756,122 @@
       return c;
     }
 
-    const FACE_GRIDS = {
-      // As: Solo la figura ornamentada de Pica (sin letra A)
-      A: { pal:{K:"#161b22",D:"#475569",R:"#dc2626",W:"#fff8e7",G:"#f5c33b"}, grid:[
-        ".......K........","......KKK.......",".....KKKKK......","....KKWKKKK.....",
-        "...KKWWKKKKK....","..KKWWKRKKKKK...",".KKWWKRRRKKKKK..",".KKWKKRRRKKKKK..",
-        ".KKKKKKRKKKKKK..",".KKKKKKKKKKKKK..","..KKKKDKDKKKK...","...KK..K..KK....",
-        "......KKK.......",".....KKKKK......","....GGGGGGG.....","................"
-      ]},
-      // Rey: Figura del Rey en ROJO (corona real, rostro, 2 ojos, bigote, barba y manto, sin letra K)
-      K: { pal:{R:"#dc2626",L:"#ff8585",D:"#7f1d1d",W:"#fff5e0"}, grid:[
-        ".......R........","..R...RRR...R...","..RR.RRRRR.RR...","..RRLRRLRRLRR...",
-        "..DDDDDDDDDDD...","....RRRRRRR.....","...DRWRRRWRD....","...DRRRRRRRD....",
-        "...DRWLLLWRD....","....DRLLLRD.....",".....DDRDD......","...RRRRRRRRR....",
-        "..RRLRRRRRLRR...","..RRDRRRRRDRR...","..DDDDDDDDDDD...","................"
-      ]},
-      // Reina: Figura de la Reina en VERDE (tiara, cabello largo, collar y vestido, sin letra Q)
-      Q: { pal:{G:"#16a34a",L:"#6ee7b7",D:"#14532d",W:"#f0fdf4"}, grid:[
-        ".......G........","....G.GGG.G.....","...GGGGGGGGG....","....DDDDDDD.....",
-        "...GGGGGGGGG....","..GGGWGGGWGGG...","..GGGGGGGGGGG...","..GGG.GGG.GGG...",
-        "..GG..LWL..GG...","..GG.GGGGG.GG...","....GGGGGGG.....","...GGLGGGLGG....",
-        "..GGGLGGGLGGG...","..GGDGGGGGDGG...","..DDDDDDDDDDD...","................"
-      ]},
-      // Joto: Figura del Joto en AZUL (boina con pluma curva, rostro joven, cuello y jubón, sin letra J)
-      J: { pal:{B:"#1d63eb",L:"#7dd3fc",D:"#1e3a8a",W:"#eff6ff"}, grid:[
-        "..........LLL...","........LLBB....","....BBBBBBB.....","...BBBBBBBBB....",
-        "..DDDDDDDDDDD...","....BBBBBBB.....","...DBWBBBWBD....","...DBBBBBBBD....",
-        "....DBBBBBD.....","...BBWWWWWBB....","..BBLBBBBBLBB...","..BBBBWWBBBBB...",
-        "..BBLBBBBBLBB...","..BBDBBBBBDBB...","..DDDDDDDDDDD...","................"
-      ]},
-      // Rojas (10): Valor en 10 puntos rojos (sin números)
-      "10": { pal:{R:"#dc2626",L:"#ff8585"}, grid:[
-        ".RRR.......RRR..",".RLR.......RLR..",".RRR..RRR..RRR..","......RLR.......",
-        ".RRR..RRR..RRR..",".RLR.......RLR..",".RRR.......RRR..","................",
-        ".RRR.......RRR..",".RLR.......RLR..",".RRR..RRR..RRR..","......RLR.......",
-        ".RRR..RRR..RRR..",".RLR.......RLR..",".RRR.......RRR..","................"
-      ]},
-      // Negras (9): Valor en 9 puntos negros (sin números)
-      "9": { pal:{B:"#161b22",G:"#526070"}, grid:[
-        "................",".BBB..BBB..BBB..",".BGB..BGB..BGB..",".BBB..BBB..BBB..",
-        "................","................",".BBB..BBB..BBB..",".BGB..BGB..BGB..",
-        ".BBB..BBB..BBB..","................","................",".BBB..BBB..BBB..",
-        ".BGB..BGB..BGB..",".BBB..BBB..BBB..","................","................"
-      ]}
-    };
+    // Authentic 32x32 Mexican Cubilete Pixel-Art Faces (exact match to traditional cubilete dice!)
+    const FACE_GRIDS = (() => {
+      const mkBlank = () => Array.from({ length: 32 }, () => Array(32).fill("."));
+      const stamp = (g, pat, ox, oy, ch, flipY = false) => {
+        const h = pat.length;
+        for (let y = 0; y < h; y++) for (let x = 0; x < pat[y].length; x++) {
+          if (pat[y][x] !== ".") {
+            const py = oy + (flipY ? h - 1 - y : y), px = ox + x;
+            if (px >= 0 && px < 32 && py >= 0 && py < 32) g[py][px] = ch;
+          }
+        }
+      };
+      const mirrorHV = (top16) => {
+        const g = mkBlank();
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) {
+          const c = top16[y][x]; g[y][x] = c; g[31 - y][31 - x] = c;
+        }
+        return g.map(r => r.join(""));
+      };
+
+      // 1. As: Trébol negro (♣) limpio y centrado
+      const gA = mkBlank();
+      stamp(gA, [
+        "......KKKK......",".....KKKKKK.....","....KKKKKKKK....","....KKKKKKKK....",
+        ".....KKKKKK.....","......KKKK......","..KKKK.KK.KKKK..",".KKKKKKKKKKKKKK.",
+        "KKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKK",".KKKKKKKKKKKKKK.","..KKKK.KK.KKKK..",
+        ".......KK.......","......KKKK......",".....KKKKKK.....","....KKKKKKKK...."
+      ], 8, 8, "K");
+
+      // 2. Rojas (10): 10 Corazones Rojos (♥) en patrón 4-2-4
+      const g10 = mkBlank(), heart5 = [".R.R.","RRRRR","RRRRR",".RRR.","..R.."];
+      [[3,2,false],[24,2,false],[13,5,false],[3,9,false],[24,9,false],
+       [3,18,true],[24,18,true],[13,22,true],[3,25,true],[24,25,true]]
+        .forEach(([x,y,fl]) => stamp(g10, heart5, x, y, "R", fl));
+
+      // 3. Negras (9): 9 Picas Negras (♠) en patrón 4-1-4
+      const g9 = mkBlank(), spade6 = ["..K..",".KKK.","KKKKK","KKKKK","..K..",".KKK."];
+      [[3,1,false],[24,1,false],[3,8,false],[24,8,false],[13,13,false],
+       [3,18,true],[24,18,true],[3,25,true],[24,25,true]]
+        .forEach(([x,y,fl]) => stamp(g9, spade6, x, y, "K", fl));
+
+      // 4. Rey (K): Grabado doble de Rey en ROJO
+      const kGrid = mirrorHV([
+        "................................",
+        "..R..R.....R...RR...R...........",
+        "..R.R......RR..RR..RR...........",
+        "..RR.......RRRRRRRRRR......R....",
+        "..R.R......R.R.RR.R.R.....RR....",
+        "..R..R....RRRRRRRRRRRR....R.R...",
+        "..........R..R....R..R...RR.R...",
+        ".....RRRR.R.R..RR..R.R..R.R.R...",
+        "....R...R.R..RRRRRR..R.R..R.R...",
+        "...R..RR..RR..RRRR..RRR..RR.R...",
+        "..R..R..R..RRRRRRRRRRR..R.R.R...",
+        "..R.R.RR.RR...RRRR...RR.R.R.R...",
+        "..R.R..R..R.RR.RR.RR.R..R.R.R...",
+        "..R.R.R.RR.R..RRRR..R.RR.RR.R...",
+        "..R.R..R..RR.RR..RR.RR..R.R.R...",
+        "..R.RR..RR..R..RR..R..RR..R.R..."
+      ]);
+
+      // 5. Reina (Q): Grabado doble de Reina en VERDE
+      const qGrid = mirrorHV([
+        "................................",
+        "...GG........G.GG.G.............",
+        "..G..G......GGGGGGGG............",
+        "..G..G.....GG.G..G.GG......G....",
+        "..G.GG.....GGGGGGGGGG.....GGG...",
+        "...GGG....GG..G..G..GG....G.G...",
+        ".....G....G.GG....GG.G....GGG...",
+        ".....GGGG.G..G.GG.G..G..GG.G....",
+        "....G...G.GG..GGGG..GG.G..GG....",
+        "...G..GG...GGGGGGGGGG...GG.G....",
+        "..G..G..GG..GG.GG.GG..GG..GG....",
+        "..G.GG.G..GG..GGGG..GG..G.GG....",
+        "..G.G..G.G..GG.GG.GG..G.G..G....",
+        "..G.G.GG..GG..G..G..GG..GG.G....",
+        "..G.G..G.G..GG.GG.GG..G.G..G....",
+        "..G.GG..G.GG..G..G..GG.G..GG...."
+      ]);
+
+      // 6. Joto (J): Grabado doble de Joto en AZUL
+      const jGrid = mirrorHV([
+        "................................",
+        "...BBB........BBBBBBB...........",
+        "....B.......BBBBBBBBBBB.........",
+        "....B......BBB..BBB..BB....B....",
+        "..B.B.....BBBBBBBBBBBB....BBB...",
+        "...BB.....B..B....B..B....B.B...",
+        "..........B.B..BB..B.B...BB.B...",
+        ".....BBBB.B..B....B..B..B.B.B...",
+        "....B...B..BB.BBBB.BB..B..B.B...",
+        "...B..BB....BBBBBBBB....BB..B...",
+        "..B..B..BBB..B.BB.B..BBB..B.B...",
+        "..B.B.BB..BB..BBBB..BB..BB.BB...",
+        "..B.B..B.B..BB.BB.BB..B.B..BB...",
+        "..B.B.B..BB.B..BB..B.BB..B.BB...",
+        "..B.B..BB..BB.B..B.BB..BB..BB...",
+        "..B.BB..B.BB..BBBB..BB.B..BBB..."
+      ]);
+
+      return {
+        A:    { pal:{ K:"#161b22" }, grid: gA.map(r => r.join("")) },
+        K:    { pal:{ R:"#cc1c1c" }, grid: kGrid },
+        Q:    { pal:{ G:"#148038" }, grid: qGrid },
+        J:    { pal:{ B:"#184ec6" }, grid: jGrid },
+        "10": { pal:{ R:"#cc1c1c" }, grid: g10.map(r => r.join("")) },
+        "9":  { pal:{ K:"#161b22" }, grid: g9.map(r => r.join("")) }
+      };
+    })();
     const FACE_SPRITES = {};
     const FACE_SPRITES_2X = {};
     const FACE_URLS = {};
     for (const [k, v] of Object.entries(FACE_GRIDS)) {
-      FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 3);
-      FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 2);
+      FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 2);    // 64x64 crisp 2x (for 3D cubes & large dice)
+      FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 1); // 32x32 native 1:1 (for phone table dice)
       FACE_URLS[k] = FACE_SPRITES_2X[k].toDataURL();
     }
 
@@ -1820,7 +1886,7 @@
     (function drawMenuAce() {
       const c = document.getElementById("menu-logo-ace"), ctx = c.getContext("2d");
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(FACE_SPRITES["A"], 3, 3, 48, 48);
+      ctx.drawImage(FACE_SPRITES["A"], 0, 0, 64, 64);
     })();
 
     const PIXEL_ICONS = {
@@ -2388,8 +2454,8 @@
 
       getDieSize() {
         const avail = Math.min(this.w / 6.6, this.h * 0.50);
-        // Exact integer multiples of 16px face sprites: 32px face -> 46x46 die, 48px face -> 64x64 die!
-        if (avail >= 64) return { size: 64, faceSize: 48 };
+        // Exact integer multiples of 32x32 cubilete sprites: 32px (1x) -> 46x46 die, 64px (2x) -> 78x78 die!
+        if (avail >= 76) return { size: 78, faceSize: 64 };
         return { size: 46, faceSize: 32 };
       },
       getSlotPos(i) {
@@ -3405,7 +3471,7 @@
           <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:15px;">
-          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (Puntos Negros, Puntos Rojos, Joto azul, Reina verde, Rey rojo y As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
+          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados tradicionales (9 Picas negras, 10 Corazones rojos, Joto azul, Reina verde, Rey rojo y Trébol/As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Cada jugada suma Fichas base + dados puntuados + tus Amuletos (izq. a der.) multiplicado por Multi.</div>
           <div class="bal-well" style="padding:10px;"><span style="color:#fe5f55;">3. LA CANTINA:</span> Compra Amuletos, bebe Mezcales para subir niveles y usa Cartas de Lotería para cargar caras o mejorar tus 5 dados.</div>
         </div>

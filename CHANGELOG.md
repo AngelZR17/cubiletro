@@ -2,6 +2,16 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.6] - 2026-12-31 (`versionCode 11`)
+### Mejorado
+- Caras de dados rediseñadas en pixel art de alta resolución **`32×32` nativo** siguiendo fielmente los dados reales de cubilete tradicional mexicano:
+  - **As**: **Trébol negro (`♣`)** limpio y centrado.
+  - **Rey (`K`)**: grabado doble clásico de naipe en **rojo**.
+  - **Reina (`Q`)**: grabado doble clásico de naipe en **verde**.
+  - **Joto (`J`)**: grabado doble clásico de naipe en **azul**.
+  - **Rojas**: **10 corazones rojos (`♥`)** en patrón `4-2-4`.
+  - **Negras**: **9 picas negras (`♠`)** en patrón `4-1-4`.
+
 ## [v4.5] - 2026-12-31 (`versionCode 10`)
 ### Mejorado
 - Simbología auténtica de dados de cubilete reales en pixel art (sin números ni letras en ninguna cara):
