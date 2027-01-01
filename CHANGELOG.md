@@ -2,6 +2,17 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.9] - 2027-01-01 (`versionCode 14`)
+### Mejorado
+- **Diseños grabados y mucho más detallados en las 6 caras (`64×64` multitono)**:
+  - **As (`♠`)**: Pica negra grabada estilo naipe clásico con doble marco interior calado, medallón de filigrana central, destello metálico en el filo, anillos en el tallo y estrellas grabadas en las 4 esquinas.
+  - **Rey (`K`) en rojo**: grabado doble con corona de cruz y joyas caladas, rizos reales, bigote y barba esculpidos, manto carmesí con entramado diagonal, broche central, **espada real** lateral y `K` con serifa y diamante.
+  - **Reina (`Q`) en verde**: grabado doble con tiara de flor de lis, cabello ondulado con aretes y collar de perlas, vestido bordado con broche esmeralda, **rosa real** lateral y `Q` con serifa y diamante.
+  - **Joto (`J`) en azul**: grabado doble con boina de caballero y pluma curva, gola plisada, jubón heráldico cruzado, **alabarda** lateral y `J` con serifa y diamante.
+  - **Rojas (`10`)**: 10 corazones rojos esculpidos (`11×10`) con brillo especular y sombra carmesí profunda.
+  - **Negras (`9`)**: 9 picas negras esculpidas (`11×11`) con destello metálico y pedestal definido.
+- **Relieve sutil en la cara superior de los dados**: sombreado inferior suave y doble bisel interior para un acabado más artesanal sobre el tapete.
+
 ## [v4.8] - 2027-01-01 (`versionCode 13`)
 ### Mejorado
 - **Resolución interna 4× en los lienzos del juego**: tanto la mesa de dados (`#dice-canvas`) como los dados 3D del menú (`#menu-bg-dice`) ahora renderizan a resolución nativa `1:1` (4 veces más píxeles), logrando bordes redondeados más suaves, etiquetas nítidas (`GUARDADO`, `+chips`, flotantes) y animaciones más finas sin perder el estilo pixel art.

@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.8 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.9 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -1756,34 +1756,44 @@
       return c;
     }
 
-    // High-Resolution 64x64 Minimalist Mexican Cubilete Pixel-Art Faces (Spade Ace + crisp open-line court figures!)
+    // Detailed 64x64 Engraved Mexican Cubilete Pixel-Art Faces (Ornate Spade Ace, sculpted shaded pips & intricate double-headed royal portraits!)
     const FACE_GRIDS = (() => {
       const N = 64;
       const mkBlank = () => Array.from({ length: N }, () => Array(N).fill("."));
       const setPx = (g, x, y, ch) => { if (x >= 0 && x < N && y >= 0 && y < N) g[y][x] = ch; };
+      const symPx = (g, x, y, ch) => { setPx(g, x, y, ch); setPx(g, N - 1 - x, y, ch); };
       const rect = (g, x, y, w, h, ch) => {
         for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) setPx(g, xx, yy, ch);
+      };
+      const symRect = (g, x, y, w, h, ch) => {
+        rect(g, x, y, w, h, ch);
+        rect(g, N - x - w, y, w, h, ch);
+      };
+      const line1 = (g, x0, y0, x1, y1, ch) => {
+        const steps = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2);
+        for (let i = 0; i <= steps; i++) {
+          setPx(g, Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), ch);
+        }
+      };
+      const symLine1 = (g, x0, y0, x1, y1, ch) => {
+        line1(g, x0, y0, x1, y1, ch);
+        line1(g, N - 1 - x0, y0, N - 1 - x1, y1, ch);
       };
       const line2 = (g, x0, y0, x1, y1, ch) => {
         const steps = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2);
         for (let i = 0; i <= steps; i++) {
-          const x = Math.round(x0 + ((x1 - x0) * i) / steps);
-          const y = Math.round(y0 + ((y1 - y0) * i) / steps);
-          rect(g, x, y, 2, 2, ch);
+          rect(g, Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), 2, 2, ch);
         }
       };
       const symLine2 = (g, x0, y0, x1, y1, ch) => {
         line2(g, x0, y0, x1, y1, ch);
         line2(g, N - 2 - x0, y0, N - 2 - x1, y1, ch);
       };
-      const symRect = (g, x, y, w, h, ch) => {
-        rect(g, x, y, w, h, ch);
-        rect(g, N - x - w, y, w, h, ch);
-      };
-      const stamp = (g, pat, ox, oy, ch, flipY = false) => {
+      const stampPal = (g, pat, ox, oy, flipY = false) => {
         const h = pat.length;
         for (let y = 0; y < h; y++) for (let x = 0; x < pat[y].length; x++) {
-          if (pat[y][x] !== ".") setPx(g, ox + x, oy + (flipY ? h - 1 - y : y), ch);
+          const ch = pat[y][x];
+          if (ch !== ".") setPx(g, ox + x, oy + (flipY ? h - 1 - y : y), ch);
         }
       };
       const mirrorHV = (g) => {
@@ -1793,157 +1803,276 @@
         return g.map(r => r.join(""));
       };
 
-      // 1. As: Pica negra minimalista HD (♠) 64x64 perfectamente simétrica
+      // 1. As (A): Pica negra grabada estilo Balatro / naipe clásico con filigrana interior y destello metálico
       const gA = mkBlank();
-      for (let y = 8; y <= 55; y++) {
-        for (let x = 8; x <= 55; x++) {
+      const inSpade = (x, y, shrink = 0) => {
+        const dx = Math.abs(x - 31.5);
+        if (y >= 7 + shrink && y <= 34) {
+          const t = (y - (7 + shrink)) / Math.max(1, 27 - shrink);
+          if (dx <= Math.max(0, 1.0 + Math.pow(t, 1.16) * (20.4 - shrink * 1.15))) return true;
+        }
+        const lx = dx - 9.8, ly = y - 36.4, r = 11.2 - shrink;
+        if (r > 0 && lx * lx + ly * ly <= r * r) return true;
+        if (y >= 29 + shrink && y <= 41 - shrink * 0.5 && dx <= Math.max(0, 10.5 - shrink)) return true;
+        return false;
+      };
+      for (let y = 6; y <= 57; y++) {
+        for (let x = 6; x <= 57; x++) {
           const dx = Math.abs(x - 31.5);
-          let inside = false;
-          // Upper pointed blade (y = 8..34)
-          if (y >= 8 && y <= 34) {
-            const t = (y - 8) / 26;
-            const halfW = 1.1 + Math.pow(t, 1.15) * 19.6;
-            if (dx <= halfW) inside = true;
+          if (inSpade(x, y, 0)) {
+            gA[y][x] = "K";
+            // Subtle slate metallic bevel highlight along left upper curve & left lobe
+            if (x < 31 && !inSpade(x - 2, y - 1, 0) && inSpade(x, y, 1.2)) gA[y][x] = "H";
+          } else if (y >= 41 && y <= 56) {
+            const st = (y - 41) / 15;
+            const stemW = 2.5 + Math.pow(st, 2.15) * 9.5;
+            if (dx <= stemW) gA[y][x] = (x < 31 && dx > stemW - 2.2) ? "H" : "K";
           }
-          // Twin rounded lower lobes centered at (31.5 ± 9.6, 36.2), radius 10.6
-          const lx = dx - 9.6, ly = y - 36.2;
-          if (lx * lx + ly * ly <= 10.6 * 10.6) inside = true;
-          // Center fill bridge between lobes
-          if (y >= 30 && y <= 41 && dx <= 10) inside = true;
-          // Concave flared stem & pedestal base (y = 40..55)
-          if (y >= 40 && y <= 55) {
-            const st = (y - 40) / 15;
-            const stemW = 2.4 + Math.pow(st, 2.2) * 8.6;
-            if (dx <= stemW) inside = true;
-          }
-          if (inside) gA[y][x] = "K";
         }
       }
+      // Crisp engraved inner contour ring (transparent cutout so die material shines through!)
+      for (let y = 11; y <= 44; y++) {
+        for (let x = 11; x <= 52; x++) {
+          if (inSpade(x, y, 3.0) && !inSpade(x, y, 4.4)) gA[y][x] = ".";
+        }
+      }
+      // Ornate central diamond filigree medallion inside the spade
+      for (let dy = -9; dy <= 9; dy++) {
+        for (let dx = -7; dx <= 7; dx++) {
+          const md = Math.abs(dx) / 7 + Math.abs(dy) / 9;
+          if (md <= 1.0 && md >= 0.72) setPx(gA, 31 + dx + (dx >= 0 ? 1 : 0), 30 + dy, ".");
+        }
+      }
+      // Fine cross-star & central jewel cutouts inside medallion
+      rect(gA, 31, 18, 2, 5, ".");
+      rect(gA, 31, 38, 2, 3, ".");
+      symRect(gA, 21, 30, 4, 2, ".");
+      rect(gA, 30, 29, 4, 4, "H");
+      rect(gA, 31, 30, 2, 2, ".");
+      // Sculpted decorative collar rings on stem & stepped pedestal base
+      rect(gA, 28, 46, 8, 1, ".");
+      rect(gA, 24, 53, 16, 1, ".");
+      rect(gA, 21, 56, 22, 1, "K");
+      // Delicate 4-corner engraved star flourishes
+      [[5,5],[58,5],[5,58],[58,58]].forEach(([cx, cy]) => {
+        setPx(gA, cx, cy, "H");
+        setPx(gA, cx - 1, cy, "K"); setPx(gA, cx + 1, cy, "K");
+        setPx(gA, cx, cy - 1, "K"); setPx(gA, cx, cy + 1, "K");
+      });
 
-      // 2. Rojas (10): 10 Corazones Rojos HD (9x8) en patrón 4-2-4
+      // 2. Rojas (10): 10 Corazones Rojos esculpidos (11x10) con brillo y sombra en patrón 4-2-4
       const g10 = mkBlank();
-      const heart9 = [
-        ".RR...RR.",
-        "RRRR.RRRR",
-        "RRRRRRRRR",
-        "RRRRRRRRR",
-        ".RRRRRRR.",
-        "..RRRRR..",
-        "...RRR...",
-        "....R...."
+      const heart11 = [
+        "..RR...RR..",
+        ".RLLR.RRRR.",
+        "RLLRRRRRRRD",
+        "RLRRRRRRRRD",
+        "RRRRRRRRRRD",
+        ".RRRRRRRRD.",
+        "..RRRRRRD..",
+        "...RRRRD...",
+        "....RRD....",
+        ".....D....."
       ];
-      [[7,4,false],[48,4,false],[27,11,false],[7,17,false],[48,17,false],
-       [7,39,true],[48,39,true],[27,45,true],[7,52,true],[48,52,true]]
-        .forEach(([x,y,fl]) => stamp(g10, heart9, x, y, "R", fl));
+      [[5,3,false],[48,3,false],[26,10,false],[5,16,false],[48,16,false],
+       [5,38,true],[48,38,true],[26,44,true],[5,51,true],[48,51,true]]
+        .forEach(([x,y,fl]) => stampPal(g10, heart11, x, y, fl));
 
-      // 3. Negras (9): 9 Picas Negras HD (9x9) en patrón 4-1-4
+      // 3. Negras (9): 9 Picas Negras esculpidas (11x11) con destello y pedestal en patrón 4-1-4
       const g9 = mkBlank();
-      const spade9 = [
-        "....K....",
-        "...KKK...",
-        "..KKKKK..",
-        ".KKKKKKK.",
-        "KKKKKKKKK",
-        "KKKKKKKKK",
-        ".KK.K.KK.",
-        "....K....",
-        "..KKKKK.."
+      const spade11 = [
+        ".....K.....",
+        "....KKK....",
+        "...KHKKK...",
+        "..KHHKKKK..",
+        ".KHHKKKKKK.",
+        "KHHKKKKKKKK",
+        "KKKKKKKKKKK",
+        ".KKK.K.KKK.",
+        ".....K.....",
+        "....KKK....",
+        "..KKKKKKK.."
       ];
-      [[7,4,false],[48,4,false],[7,17,false],[48,17,false],[27,27,false],
-       [7,38,true],[48,38,true],[7,51,true],[48,51,true]]
-        .forEach(([x,y,fl]) => stamp(g9, spade9, x, y, "K", fl));
+      [[5,3,false],[48,3,false],[5,16,false],[48,16,false],[26,26,false],
+       [5,37,true],[48,37,true],[5,50,true],[48,50,true]]
+        .forEach(([x,y,fl]) => stampPal(g9, spade11, x, y, fl));
 
-      // 4. Rey (K): Figura minimalista doble HD de Rey en ROJO
+      // 4. Rey (K): Grabado real doble detallado en ROJO (corona con joyas, barba, manto bordado y espada real)
       const gK = mkBlank();
-      // Corner K
+      // Serif Corner K + tiny royal diamond pip below
       rect(gK, 3, 3, 2, 11, "R");
+      rect(gK, 2, 3, 4, 1, "D"); rect(gK, 2, 13, 4, 1, "D");
       line2(gK, 5, 8, 10, 3, "R");
       line2(gK, 5, 8, 10, 12, "R");
-      // Royal 3-point crown
-      rect(gK, 21, 10, 22, 3, "R");
-      symRect(gK, 21, 4, 2, 6, "R");
-      symLine2(gK, 22, 5, 26, 8, "R");
-      rect(gK, 30, 3, 4, 7, "R");
-      symLine2(gK, 26, 8, 30, 4, "R");
-      // Clean open face, hair curls, eyes & regal mustache
-      symLine2(gK, 23, 13, 23, 18, "R");
-      symLine2(gK, 23, 18, 27, 21, "R");
-      rect(gK, 28, 21, 8, 2, "R");
-      symRect(gK, 19, 14, 2, 5, "R");
-      symRect(gK, 26, 15, 2, 2, "R");
-      rect(gK, 29, 18, 6, 2, "R");
-      symRect(gK, 27, 19, 2, 1, "R");
-      // Minimalist shoulders, V-sash & center crest
-      symLine2(gK, 25, 23, 13, 27, "R");
-      symLine2(gK, 13, 27, 11, 30, "R");
-      symLine2(gK, 26, 24, 30, 29, "R");
+      setPx(gK, 6, 16, "R"); setPx(gK, 5, 17, "R"); setPx(gK, 6, 17, "D"); setPx(gK, 7, 17, "R"); setPx(gK, 6, 18, "R");
+      // Ornate 3-peak Royal Crown with cross-finial, pearl tips & jewel-cutout band
+      rect(gK, 20, 8, 24, 4, "R");
+      rect(gK, 20, 11, 24, 1, "D");
+      symRect(gK, 20, 3, 3, 5, "R");
+      symRect(gK, 20, 2, 2, 1, "L"); // side pearls
+      symLine2(gK, 22, 4, 26, 7, "R");
+      rect(gK, 30, 3, 4, 5, "R");
+      rect(gK, 31, 1, 2, 3, "D"); rect(gK, 30, 2, 4, 1, "D"); // central royal cross
+      symLine2(gK, 26, 7, 30, 4, "R");
+      symRect(gK, 23, 9, 2, 2, "."); // crown jewel cutouts
+      rect(gK, 31, 9, 2, 2, ".");
+      // Curly royal hair locks framing face
+      symRect(gK, 18, 12, 4, 8, "R");
+      symRect(gK, 18, 13, 2, 2, "D");
+      symRect(gK, 19, 16, 2, 1, "."); // curl notch
+      symRect(gK, 18, 18, 2, 2, "D");
+      // Sculpted face, brows, sharp eyes, nose, handlebar mustache & royal beard
+      symLine1(gK, 23, 12, 23, 18, "D");
+      symLine1(gK, 23, 18, 27, 21, "D");
+      symRect(gK, 25, 13, 4, 1, "D"); // eyebrows
+      symRect(gK, 26, 15, 2, 2, "D"); // eyes
+      rect(gK, 31, 15, 2, 3, "R");    // nose bridge
+      rect(gK, 28, 18, 8, 2, "R");    // mustache
+      symRect(gK, 26, 19, 2, 1, "D"); // curled mustache tips
+      rect(gK, 26, 20, 12, 3, "R");   // royal beard
+      rect(gK, 29, 21, 6, 1, "D");
+      symPx(gK, 28, 21, "."); symPx(gK, 31, 22, "."); // beard texture lines
+      // Ruffled royal collar & sweeping embroidered crimson mantle
+      for (let rx = 21; rx <= 41; rx += 3) rect(gK, rx, 23, 2, 1, "D");
+      symLine2(gK, 24, 23, 11, 27, "R");
+      symLine2(gK, 11, 27, 9, 31, "D");
+      // Diagonal ermine/heraldic lattice inside mantle
+      symLine2(gK, 24, 24, 30, 30, "R");
+      symLine1(gK, 17, 26, 23, 31, "D");
+      symLine1(gK, 13, 29, 17, 31, "R");
+      symLine1(gK, 22, 26, 16, 31, "R");
+      symRect(gK, 15, 28, 2, 2, "L"); // sleeve gold/light trim dots
+      symRect(gK, 23, 28, 2, 2, "D");
+      // Central royal diamond crest at waist (connects seamlessly across mirrorHV!)
+      rect(gK, 29, 28, 6, 4, "D");
       rect(gK, 30, 29, 4, 3, "R");
-      symLine2(gK, 19, 26, 19, 30, "R");
+      rect(gK, 31, 30, 2, 2, ".");
+      // Classic upright Royal Sword on the right side (mirrors to bottom-left!)
+      rect(gK, 54, 11, 2, 12, "R");
+      rect(gK, 54, 10, 1, 12, "L");
+      setPx(gK, 54, 9, "D"); setPx(gK, 55, 9, "D");
+      rect(gK, 51, 22, 8, 2, "D"); // crossguard
+      rect(gK, 54, 24, 2, 5, "D"); // grip
+      rect(gK, 53, 29, 4, 2, "R"); // pommel
       const kGrid = mirrorHV(gK);
 
-      // 5. Reina (Q): Figura minimalista doble HD de Reina en VERDE
+      // 5. Reina (Q): Grabado real doble detallado en VERDE (tiara de flor de lis, cabello ondulado, collar de perlas, vestido bordado y rosa real)
       const gQ = mkBlank();
-      // Corner Q
+      // Serif Corner Q + tiny emerald diamond pip below
       rect(gQ, 4, 3, 6, 2, "G");
       rect(gQ, 4, 11, 6, 2, "G");
       rect(gQ, 3, 4, 2, 8, "G");
       rect(gQ, 9, 4, 2, 8, "G");
-      line2(gQ, 8, 10, 11, 13, "G");
-      // Arched tiara
-      rect(gQ, 22, 9, 20, 2, "G");
-      rect(gQ, 31, 3, 2, 6, "G");
-      rect(gQ, 29, 5, 6, 4, "G");
-      symRect(gQ, 23, 5, 3, 4, "G");
-      // Face & graceful flowing hair
-      symLine2(gQ, 24, 11, 24, 17, "G");
-      symLine2(gQ, 24, 17, 28, 21, "G");
-      rect(gQ, 29, 21, 6, 2, "G");
-      symLine2(gQ, 21, 11, 18, 17, "G");
-      symLine2(gQ, 18, 17, 19, 22, "G");
-      symRect(gQ, 27, 14, 2, 2, "G");
-      rect(gQ, 30, 18, 4, 2, "G");
-      // Gown shoulders, sweetheart neckline & pendant
-      symLine2(gQ, 25, 22, 14, 27, "G");
-      symLine2(gQ, 14, 27, 12, 30, "G");
-      symLine2(gQ, 26, 23, 30, 27, "G");
-      rect(gQ, 30, 28, 4, 4, "G");
-      symLine2(gQ, 21, 26, 24, 30, "G");
+      setPx(gQ, 3, 4, "D"); setPx(gQ, 10, 11, "D");
+      line2(gQ, 8, 10, 11, 13, "D");
+      setPx(gQ, 6, 16, "G"); setPx(gQ, 5, 17, "G"); setPx(gQ, 6, 17, "D"); setPx(gQ, 7, 17, "G"); setPx(gQ, 6, 18, "G");
+      // Ornate Fleur-de-lis Royal Tiara with emerald jewel cutouts
+      rect(gQ, 21, 8, 22, 3, "G");
+      rect(gQ, 21, 10, 22, 1, "D");
+      rect(gQ, 31, 2, 2, 6, "G");
+      rect(gQ, 29, 4, 6, 4, "G");
+      setPx(gQ, 31, 1, "L"); setPx(gQ, 32, 1, "L");
+      symRect(gQ, 23, 4, 4, 4, "G");
+      symRect(gQ, 24, 3, 2, 1, "L");
+      symRect(gQ, 24, 9, 2, 1, ".");
+      rect(gQ, 31, 9, 2, 1, ".");
+      // Flowing layered wavy hair framing the face & cascading to shoulders
+      symLine2(gQ, 21, 11, 17, 17, "G");
+      symLine2(gQ, 17, 17, 15, 23, "D");
+      symLine1(gQ, 20, 13, 18, 21, "L");
+      symRect(gQ, 21, 17, 2, 2, "L"); // pearl drop earrings
+      // Delicate face contour, arched brows, eyes, nose & refined smile
+      symLine1(gQ, 24, 11, 24, 17, "D");
+      symLine1(gQ, 24, 17, 28, 20, "D");
+      rect(gQ, 29, 20, 6, 1, "D");
+      symRect(gQ, 26, 13, 3, 1, "D"); // arched brows
+      symRect(gQ, 27, 14, 2, 2, "D"); // eyes
+      setPx(gQ, 31, 16, "G"); setPx(gQ, 32, 16, "G"); // delicate nose
+      rect(gQ, 30, 18, 4, 1, "G");    // lips
+      // Beaded pearl necklace
+      for (let nx = 25; nx <= 38; nx += 2) setPx(gQ, nx, 22, (nx % 4 === 1) ? "D" : "L");
+      // Sweeping embroidered royal gown, puffed sleeves & laced bodice
+      symLine2(gQ, 24, 23, 12, 27, "G");
+      symLine2(gQ, 12, 27, 10, 31, "D");
+      symLine2(gQ, 25, 24, 30, 28, "D");
+      symLine1(gQ, 18, 26, 22, 31, "G");
+      symLine1(gQ, 22, 26, 17, 31, "D");
+      symLine1(gQ, 14, 28, 16, 31, "L");
+      // Central emerald pendant brooch
+      rect(gQ, 29, 28, 6, 4, "D");
+      rect(gQ, 30, 29, 4, 3, "G");
+      rect(gQ, 31, 29, 2, 2, ".");
+      // Classic Tudor Rose held on the right side (mirrors to bottom-left!)
+      rect(gQ, 54, 19, 2, 11, "D"); // stem
+      rect(gQ, 51, 23, 3, 2, "G"); rect(gQ, 56, 25, 3, 2, "G"); // leaves
+      rect(gQ, 52, 13, 6, 6, "G");
+      rect(gQ, 53, 12, 4, 8, "G");
+      rect(gQ, 51, 14, 8, 4, "G");
+      rect(gQ, 53, 14, 4, 4, "L");
+      rect(gQ, 54, 15, 2, 2, "D"); // rose bud center
       const qGrid = mirrorHV(gQ);
 
-      // 6. Joto (J): Figura minimalista doble HD de Joto en AZUL
+      // 6. Joto (J): Grabado real doble detallado en AZUL (boina con pluma curva, gola plisada, jubón heráldico y alabarda)
       const gJ = mkBlank();
-      // Corner J
+      // Serif Corner J + tiny cobalt diamond pip below
       rect(gJ, 4, 3, 7, 2, "B");
       rect(gJ, 8, 3, 2, 9, "B");
       rect(gJ, 4, 11, 5, 2, "B");
-      rect(gJ, 3, 9, 2, 3, "B");
-      // Page cap with brim & feather plume
-      rect(gJ, 25, 3, 14, 2, "B");
-      rect(gJ, 22, 5, 20, 4, "B");
-      rect(gJ, 19, 9, 26, 2, "B");
-      line2(gJ, 41, 6, 46, 3, "B");
-      // Youthful face & pageboy hair
-      symLine2(gJ, 24, 11, 24, 17, "B");
-      symLine2(gJ, 24, 17, 28, 21, "B");
-      rect(gJ, 29, 21, 6, 2, "B");
-      symRect(gJ, 20, 12, 2, 5, "B");
-      symRect(gJ, 27, 14, 2, 2, "B");
-      rect(gJ, 29, 18, 5, 2, "B");
-      // Heraldic chevron tunic
-      symLine2(gJ, 25, 22, 14, 26, "B");
-      symLine2(gJ, 14, 26, 12, 30, "B");
-      symLine2(gJ, 25, 23, 30, 29, "B");
+      rect(gJ, 3, 9, 2, 3, "D");
+      setPx(gJ, 4, 3, "D"); setPx(gJ, 10, 3, "D");
+      setPx(gJ, 6, 16, "B"); setPx(gJ, 5, 17, "B"); setPx(gJ, 6, 17, "D"); setPx(gJ, 7, 17, "B"); setPx(gJ, 6, 18, "B");
+      // Ornate Cavalier Beret/Cap with studded brim & sweeping curved feather plume
+      rect(gJ, 24, 3, 16, 2, "B");
+      rect(gJ, 21, 5, 22, 3, "B");
+      rect(gJ, 23, 5, 18, 1, "L");
+      rect(gJ, 18, 8, 28, 3, "D");
+      rect(gJ, 19, 9, 26, 1, "B");
+      for (let sx = 21; sx <= 42; sx += 4) setPx(gJ, sx, 9, "."); // hatband studs
+      // Lush curved feather plume arching right
+      line2(gJ, 40, 6, 48, 2, "B");
+      line1(gJ, 42, 4, 49, 1, "L");
+      line1(gJ, 43, 6, 48, 4, "D");
+      // Youthful face & wavy pageboy hair locks
+      symRect(gJ, 19, 11, 4, 7, "B");
+      symRect(gJ, 19, 13, 2, 2, "D");
+      symRect(gJ, 20, 16, 2, 1, ".");
+      symLine1(gJ, 24, 11, 24, 17, "D");
+      symLine1(gJ, 24, 17, 28, 20, "D");
+      rect(gJ, 29, 20, 6, 1, "D");
+      symRect(gJ, 26, 13, 3, 1, "D"); // brows
+      symRect(gJ, 27, 14, 2, 2, "D"); // eyes
+      setPx(gJ, 31, 16, "B");         // nose
+      rect(gJ, 29, 18, 5, 1, "B"); setPx(gJ, 34, 17, "D"); // cheeky smirk
+      // Pleated Elizabethan ruff collar
+      for (let rx = 22; rx <= 41; rx += 2) rect(gJ, rx, 21, 1, 2, (rx % 4 === 0) ? "D" : "B");
+      // Broad cavalier doublet with crisscrossed baldric sash & heraldic diamond cuffs
+      symLine2(gJ, 24, 23, 12, 26, "B");
+      symLine2(gJ, 12, 26, 10, 31, "D");
+      symLine2(gJ, 24, 23, 30, 29, "D");
+      symLine1(gJ, 18, 25, 24, 31, "B");
+      symLine1(gJ, 14, 28, 19, 31, "L");
+      symLine1(gJ, 21, 26, 15, 31, "D");
+      symRect(gJ, 17, 28, 2, 2, "."); // tunic cutout diamond studs
+      // Central heraldic buckle crest
+      rect(gJ, 29, 28, 6, 4, "D");
       rect(gJ, 30, 29, 4, 3, "B");
-      symLine2(gJ, 19, 26, 22, 30, "B");
+      rect(gJ, 31, 30, 2, 2, ".");
+      // Classic Cavalier Halberd / Poleaxe on right side (mirrors to bottom-left!)
+      rect(gJ, 55, 10, 2, 21, "D"); // tall shaft
+      rect(gJ, 55, 8, 2, 4, "L"); setPx(gJ, 55, 7, "B"); setPx(gJ, 56, 7, "B"); // spear tip
+      rect(gJ, 50, 12, 5, 7, "B");  // crescent axe blade
+      rect(gJ, 50, 13, 2, 5, "L");
+      setPx(gJ, 50, 12, "."); setPx(gJ, 50, 18, "."); setPx(gJ, 52, 15, "."); // sculpted axe cutout
+      rect(gJ, 57, 14, 3, 2, "B");  // back spike
       const jGrid = mirrorHV(gJ);
 
       return {
-        A:    { pal:{ K:"#161b22" }, grid: gA.map(r => r.join("")) },
-        K:    { pal:{ R:"#cc1c1c" }, grid: kGrid },
-        Q:    { pal:{ G:"#148038" }, grid: qGrid },
-        J:    { pal:{ B:"#184ec6" }, grid: jGrid },
-        "10": { pal:{ R:"#cc1c1c" }, grid: g10.map(r => r.join("")) },
-        "9":  { pal:{ K:"#161b22" }, grid: g9.map(r => r.join("")) }
+        A:    { pal:{ K:"#161b22", H:"#4b5563" }, grid: gA.map(r => r.join("")) },
+        K:    { pal:{ R:"#cc1c1c", D:"#8a0e0e", L:"#f06464" }, grid: kGrid },
+        Q:    { pal:{ G:"#148038", D:"#0b5223", L:"#3cc266" }, grid: qGrid },
+        J:    { pal:{ B:"#184ec6", D:"#0d2f80", L:"#548cf7" }, grid: jGrid },
+        "10": { pal:{ R:"#cc1c1c", D:"#8a0e0e", L:"#ff7a7a" }, grid: g10.map(r => r.join("")) },
+        "9":  { pal:{ K:"#161b22", H:"#4b5563" }, grid: g9.map(r => r.join("")) }
       };
     })();
     const FACE_SPRITES = {};
@@ -2976,15 +3105,18 @@
             // 2. Inner 3D Side Bevel (kept INSIDE the 1:1 rounded square footprint!)
             this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2, size - rim*2, innerRad, d.locked ? "#b87f12" : mat.edge);
 
-            // 3. Main Rounded Top Face (with lower 3D bevel lip cleanly inside)
+            // 3. Main Rounded Top Face (with lower 3D bevel lip & subtle inner cushion shading cleanly inside)
             const faceH = size - rim*2 - bevel;
-            this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2, faceH, innerRad, debuffed ? "#7c848c" : mat.top);
+            this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2, faceH, innerRad, debuffed ? "#6f7780" : mat.side);
+            this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2 - 1, faceH - 2, innerRad, debuffed ? "#7c848c" : mat.top);
 
-            // 4. Subtle top & left specular pixel glints cleanly tucked inside rounded corners
+            // 4. Subtle top & left specular pixel glints + soft bottom cushion highlight
             const glint = size >= 120 ? 4 : 3;
-            ctx.fillStyle = "rgba(255,255,255,0.72)";
+            ctx.fillStyle = "rgba(255,255,255,0.76)";
             ctx.fillRect(x0 + rad, y0 + rim + 1, Math.max(8, size - rad * 2), glint);
             ctx.fillRect(x0 + rim + 1, y0 + rad, glint, Math.max(8, faceH - rad * 2));
+            ctx.fillStyle = "rgba(0,0,0,0.08)";
+            ctx.fillRect(x0 + rad, y0 + rim + faceH - 2, Math.max(8, size - rad * 2), 2);
 
             // 5. Draw Face Sprite at EXACT 1:1 NATIVE HD PIXEL SCALE (64x64 or 128x128 — ZERO DEFORMATION!)
             const fx = Math.round(cx - faceSize / 2);
