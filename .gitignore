@@ -1,0 +1,19 @@
+# Android build outputs & temporary artifacts
+build/
+build_*/
+*.apk
+*.idsig
+*.dex
+
+# Private signing keystores (NEVER commit!)
+*.jks
+*.keystore
+
+# Intermediate font test / legacy scratch files
+font_test.png
+balatro_pixel.b64
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp

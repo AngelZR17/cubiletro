@@ -1,0 +1,25 @@
+# Changelog — CUBILETRO
+
+Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
+
+## [v4.3] - 2026-12-31 (`versionCode 8`)
+### Añadido
+- Banda sonora adaptativa procedural estilo Balatro en compás de **7/4** (piano eléctrico Rhodes, bajo, melodía con eco tipo cinta y percusión con escobillas), con mezclas dinámicas para **Menú**, **Mesa**, **Jefe de Mesa**, **La Cantina** y filtro de **Pausa/Modales**.
+- Más de **28 efectos de sonido únicos** (foley distinto para botones, cerrar, pestañas, guardar/soltar dados, rebotes según material, cubilete, fichas ascendentes, `×Multi`, mezcales, lotería, vales y tienda).
+- Controles independientes de **Música** y **Vol. Música** (`Bajo / Medio / Alto`) en **Opciones y Pausa**.
+
+## [v4.2] - 2026-12-31 (`versionCode 7`)
+### Mejorado
+- Esquinas redondeadas en todos los dados del juego: silueta 3D redondeada con caras biseladas en el menú y al girar en el aire, esquinas pixel art (~22% de radio) en los dados asentados en mesa, ícono de dado y vista de `5 Dados`.
+
+## [v4.1] - 2026-12-31 (`versionCode 6`)
+### Corregido y Mejorado
+- Eliminado el parpadeo de iluminación en los dados 3D mediante sombreado Lambert direccional continuo y desvanecimiento suave de caras en ángulos rasantes.
+- Interfaz más compacta, espaciada y responsiva (verificada en pantallas horizontales compactas de `760×350`).
+- Precios integrados sin traslapes en **La Cantina**, botón `BOLSA` sin desbordes, encabezado lateral `LA CANTINA · TIENDA` y separación entre etiquetas `GUARDADO` y material del dado.
+
+## [v4.0] - 2026-12-31 (`versionCode 5`)
+### Mejorado
+- Curva de dificultad elevada (Ciegas desde `500 / 750 / 1,125+` en Mesa 1 hasta `900,000+` en Mesa 8, `3` tiros base).
+- 6 caras físicas únicas por dado al girar en 3D (sin repetir caras durante la rotación).
+- Dados 1:1 perfectamente cuadrados con sprites nativos sin deformación.

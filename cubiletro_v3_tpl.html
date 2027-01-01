@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CUBILETRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23fe5f55'/><rect x='2' y='2' width='12' height='12' rx='2' fill='%23283035'/><rect x='6' y='3' width='4' height='2' fill='%23f5eedb'/><rect x='4' y='5' width='8' height='4' fill='%23f5eedb'/><rect x='7' y='9' width='2' height='4' fill='%23f5eedb'/></svg>" />
+  <style>
+    @font-face {
+      font-family: "CubiletroPixel";
+      src: url("data:font/woff2;base64,__BALATRO_FONT_B64__") format("woff2");
+      font-weight: normal;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --slate: #293136;
+      --slate-hi: #343f46;
+      --well: #191f23;
+      --well-deep: #111619;
+      --blue: #009dff;
+      --blue-d: #0062a3;
+      --red: #fe5f55;
+      --red-d: #ab2820;
+      --orange: #f59c24;
+      --orange-d: #a65c08;
+      --green: #3eb56c;
+      --green-d: #1f6e3d;
+      --gold: #f5c33b;
+      --gold-d: #a16f0c;
+      --cream: #f7f2e4;
+      --muted: #98aab5;
+      --font: "CubiletroPixel", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+      font-smooth: never;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #174931;
+      color: var(--cream);
+      font-family: var(--font);
+      line-height: 1.15;
+    }
+
+    /* Fullscreen Swirling Balatro Vortex */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle CRT Scanline + Curvature Vignette */
+    #crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.11) 0px, rgba(0,0,0,0.11) 1px, transparent 1px, transparent 3px),
+        radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.44) 100%);
+    }
+    body.no-crt #crt-overlay { display: none; }
+
+    /* Horizontal-Only Portrait Guard (for mobile browsers; Android APK locks sensorLandscape) */
+    #rotate-guard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(16, 21, 25, 0.96);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    @media (orientation: portrait) and (max-width: 760px) {
+      #rotate-guard { display: flex; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       TRUE BALATRO BUTTONS & SURFACES (Soft Rounded Chunky 3D Blocks)
+       ===================================================================== */
+    .bal-box {
+      background: var(--slate);
+      border-radius: 12px;
+      box-shadow: 0 6px 0 #14191c, 0 12px 24px rgba(0,0,0,0.45);
+    }
+    .bal-well {
+      background: var(--well);
+      border-radius: 9px;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.55);
+    }
+    .bal-deep {
+      background: var(--well-deep);
+      border-radius: 7px;
+      box-shadow: inset 0 2px 0 rgba(0,0,0,0.65);
+    }
+
+    .bal-btn {
+      font-family: var(--font);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+      transition: transform 0.06s steps(2), filter 0.08s;
+      padding: 8px 14px;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+    .bal-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .bal-btn:active:not(:disabled) { transform: translateY(4px); }
+    .bal-btn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.35); }
+
+    .btn-blue   { background: var(--blue);   box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 5px 0 var(--blue-d), 0 8px 14px rgba(0,0,0,0.35); }
+    .btn-red    { background: var(--red);    box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 5px 0 var(--red-d), 0 8px 14px rgba(0,0,0,0.35); }
+    .btn-orange { background: var(--orange); box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 5px 0 var(--orange-d), 0 8px 14px rgba(0,0,0,0.35); }
+    .btn-green  { background: var(--green);  box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 5px 0 var(--green-d), 0 8px 14px rgba(0,0,0,0.35); }
+    .btn-gold   { background: var(--gold); color: #1b1204; text-shadow: 0 1px 0 rgba(255,255,255,0.35); box-shadow: inset 0 3px 0 rgba(255,255,255,0.38), 0 5px 0 var(--gold-d), 0 8px 14px rgba(0,0,0,0.35); }
+    .btn-slate  { background: #3c4850; box-shadow: inset 0 2px 0 rgba(255,255,255,0.16), 0 4px 0 #1c2328; }
+
+    .btn-blue:active:not(:disabled)   { box-shadow: 0 1px 0 var(--blue-d); }
+    .btn-red:active:not(:disabled)    { box-shadow: 0 1px 0 var(--red-d); }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 1px 0 var(--orange-d); }
+    .btn-green:active:not(:disabled)  { box-shadow: 0 1px 0 var(--green-d); }
+    .btn-gold:active:not(:disabled)   { box-shadow: 0 1px 0 var(--gold-d); }
+    .btn-slate:active:not(:disabled)  { box-shadow: 0 1px 0 #1c2328; }
+
+    /* =====================================================================
+       1. BALATRO TITLE MENU SCREEN
+       ===================================================================== */
+    #menu-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(10px, 2.5vh, 22px) 18px clamp(14px, 3.2vh, 26px);
+    }
+
+    #menu-bg-dice {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .menu-top-strip {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ver-tag {
+      background: rgba(25, 31, 35, 0.78);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes centerCardBob {
+      0%, 100% { transform: translateY(0px) rotate(-5deg) scale(1); }
+      50% { transform: translateY(-8px) rotate(5deg) scale(1.04); }
+    }
+
+    .menu-center-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+    }
+
+    .balatro-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.4vw, 14px);
+      animation: titleFloat 4.2s ease-in-out infinite;
+    }
+    .logo-chunk {
+      font-size: clamp(42px, 8.2vw, 88px);
+      color: #fffaf0;
+      letter-spacing: 0.03em;
+      text-shadow:
+        0 4px 0 #d9382e,
+        0 8px 0 #1b2226,
+        4px 8px 0 rgba(0,0,0,0.7),
+        -2px -2px 0 #fe5f55;
+      line-height: 0.9;
+    }
+    .logo-center-card {
+      width: clamp(54px, 8vw, 86px);
+      height: clamp(70px, 10.6vw, 112px);
+      background: #faf4e3;
+      border-radius: 9px;
+      border: 3px solid #fff;
+      box-shadow: 0 6px 0 #c9bda0, 0 14px 22px rgba(0,0,0,0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px;
+      animation: centerCardBob 3s ease-in-out infinite;
+    }
+    .logo-card-corner {
+      width: 100%;
+      font-size: clamp(11px, 1.5vw, 16px);
+      color: #d92626;
+      line-height: 1;
+    }
+
+    /* Exact Balatro Floating Bottom Pill Dock */
+    .balatro-dock {
+      position: relative;
+      z-index: 3;
+      background: var(--slate);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 #14191c, 0 14px 28px rgba(0,0,0,0.6);
+      padding: clamp(6px, 1.4vh, 10px) clamp(9px, 1.5vw, 14px);
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1.2vw, 12px);
+    }
+    .dock-profile {
+      background: var(--well);
+      border-radius: 8px;
+      padding: clamp(5px, 1.1vh, 8px) clamp(8px, 1.2vw, 12px);
+      text-align: center;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.6);
+      min-width: clamp(78px, 10.5vw, 114px);
+    }
+    .dock-profile-lbl { font-size: clamp(9px, 1.2vw, 11px); color: var(--muted); }
+    .dock-profile-val { font-size: clamp(13px, 1.8vw, 17px); color: var(--gold); text-shadow: 0 2px 0 #000; margin-top: 1px; }
+
+    .dock-btn-play {
+      font-size: clamp(16px, 2.3vw, 25px);
+      padding: clamp(8px, 1.7vh, 14px) clamp(18px, 3.2vw, 38px);
+      min-width: clamp(110px, 15.5vw, 176px);
+    }
+    .dock-btn-sec {
+      font-size: clamp(12px, 1.7vw, 18px);
+      padding: clamp(8px, 1.7vh, 14px) clamp(10px, 1.8vw, 20px);
+      min-width: clamp(80px, 11vw, 122px);
+    }
+
+    /* =====================================================================
+       2. TRUE BALATRO HORIZONTAL GAMEPLAY SHELL (100vw × 100vh)
+       ===================================================================== */
+    #game-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: grid;
+      grid-template-columns: clamp(162px, 20.5vw, 226px) 1fr;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* LEFT BALATRO MATTE CHARCOAL PILLAR (Sleek & Compact!) */
+    .bal-sidebar {
+      height: 100vh;
+      background: var(--slate);
+      box-shadow: 5px 0 0 rgba(0,0,0,0.28), inset -2px 0 0 rgba(0,0,0,0.25);
+      padding: clamp(4px, 1.1vh, 7px) clamp(5px, 0.8vw, 8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(3px, 0.9vh, 6px);
+      position: relative;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    /* Blind Header Banner */
+    .blind-header {
+      border-radius: 9px;
+      padding: clamp(4px, 0.9vh, 6px) 6px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .bh-small { background: #1c62a8; }
+    .bh-big   { background: #c47616; }
+    .bh-boss  { background: #b82b27; }
+    .bh-shop  { background: #c94c24; }
+
+    .bh-top {
+      background: rgba(0,0,0,0.26);
+      border-radius: 5px;
+      padding: 2px 5px;
+      text-align: center;
+      font-size: clamp(11px, 1.5vw, 15px);
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bh-body {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.22);
+      border-radius: 6px;
+      padding: 3px 5px;
+    }
+    .blind-coin {
+      width: clamp(24px, 3.2vw, 30px);
+      height: clamp(24px, 3.2vw, 30px);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(11px, 1.4vw, 14px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.35);
+      border: 2px dashed rgba(255,255,255,0.65);
+    }
+    .bh-goal-col { flex: 1; min-width: 0; }
+    .bh-goal-lbl { font-size: clamp(8px, 1vw, 10px); color: rgba(255,255,255,0.85); }
+    .bh-goal-val { font-size: clamp(14px, 1.9vw, 20px); color: #ff6961; text-shadow: 0 2px 0 #000; display: flex; align-items: center; gap: 3px; }
+    .bh-reward { font-size: clamp(9px, 1.1vw, 11px); color: var(--gold); text-shadow: 0 1px 0 #000; }
+    .bh-boss-rule {
+      margin-top: 3px;
+      font-size: clamp(8px, 1vw, 10px);
+      color: #ffe0dd;
+      background: rgba(0,0,0,0.34);
+      border-radius: 4px;
+      padding: 2px 4px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* Round Score Pill */
+    .round-pill {
+      padding: clamp(4px, 0.9vh, 6px) 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .rp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .rp-lbl { font-size: clamp(10px, 1.2vw, 12px); color: var(--muted); }
+    .rp-val { font-size: clamp(16px, 2.1vw, 23px); color: #fff; text-shadow: 0 2px 0 #000; }
+    .rp-track {
+      height: 5px;
+      background: var(--well-deep);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .rp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59c24, #f5c33b);
+      transition: width 0.24s steps(10);
+    }
+
+    /* Iconic Balatro Hand + Blue Chips × Red Mult Pills */
+    .formula-well {
+      padding: clamp(4px, 1vh, 6px) 6px clamp(6px, 1.4vh, 9px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #flame-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 0;
+    }
+    #flame-canvas.hot { opacity: 0.92; }
+    .formula-content { position: relative; z-index: 2; }
+    .f-hand-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .f-hand-name {
+      font-size: clamp(12px, 1.6vw, 18px);
+      color: #fff;
+      text-shadow: 0 2px 0 #000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .f-hand-lvl {
+      font-size: clamp(10px, 1.2vw, 12px);
+      color: #6ee7b7;
+      text-shadow: 0 2px 0 #000;
+    }
+    .cm-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-chips {
+      background: var(--blue);
+      border-radius: 7px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 3px 0 var(--blue-d);
+      padding: clamp(3px, 0.8vh, 5px) 6px;
+      text-align: right;
+      font-size: clamp(15px, 2vw, 23px);
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+    }
+    .pill-mult {
+      background: var(--red);
+      border-radius: 7px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 3px 0 var(--red-d);
+      padding: clamp(3px, 0.8vh, 5px) 6px;
+      text-align: left;
+      font-size: clamp(15px, 2vw, 23px);
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+    }
+    .pill-x {
+      font-size: clamp(15px, 1.9vw, 20px);
+      color: var(--red);
+      text-shadow: 0 2px 0 #000;
+    }
+    .f-sub {
+      margin-top: 3px;
+      font-size: clamp(9px, 1.1vw, 11px);
+      color: var(--gold);
+      text-shadow: 0 2px 0 #000;
+    }
+    .f-sub:empty { display: none; }
+
+    @keyframes bumpScale { 0%{transform:scale(1)} 45%{transform:scale(1.16)} 100%{transform:scale(1)} }
+    .anim-bump { animation: bumpScale 0.18s steps(4); }
+
+    /* Bottom-Left Iconic Balatro 2-Column Buttons & Counters */
+    .side-footer {
+      display: grid;
+      grid-template-columns: clamp(58px, 7.2vw, 76px) 1fr;
+      gap: 5px;
+      align-items: stretch;
+    }
+    .sf-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sf-btns .bal-btn {
+      flex: 1;
+      font-size: clamp(10px, 1.3vw, 13px);
+      padding: 4px 3px;
+      border-radius: 8px;
+    }
+    .sf-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sf-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .sf-box {
+      padding: 3px 3px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .sf-lbl { font-size: clamp(8px, 0.95vw, 10px); color: var(--cream); opacity: 0.88; }
+    .sf-num-well {
+      padding: 1px 2px;
+      font-size: clamp(13px, 1.8vw, 20px);
+      text-shadow: 0 2px 0 #000;
+    }
+    .sf-money {
+      padding: 3px 5px;
+      text-align: center;
+      font-size: clamp(16px, 2.2vw, 24px);
+      color: var(--gold);
+      text-shadow: 0 2px 0 #000;
+    }
+
+    /* =====================================================================
+       RIGHT OPEN FELT PLAYFIELD (AIRY & RESPONSIVE!)
+       ===================================================================== */
+    .felt-stage {
+      height: 100vh;
+      min-width: 0;
+      padding: clamp(5px, 1.2vh, 8px) clamp(7px, 1.1vw, 12px) clamp(6px, 1.4vh, 10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(4px, 1.1vh, 7px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top Translucent Dark Wells (Jokers + Consumables) */
+    .top-wells {
+      display: grid;
+      grid-template-columns: 1fr minmax(115px, 23%);
+      gap: 8px;
+      height: clamp(72px, 21vh, 104px);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 30;
+    }
+    .well-slot-bar {
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 10px;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.32);
+      padding: 4px 7px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .well-counter {
+      position: absolute;
+      right: 7px;
+      bottom: 3px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.62);
+      pointer-events: none;
+    }
+
+    /* Authentic Balatro Playing-Card Proportioned Joker Tile */
+    @keyframes jokerSway {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-2px) rotate(1deg); }
+    }
+    @keyframes jokerTrigger {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.18) rotate(-6deg); }
+      75% { transform: scale(1.05) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .joker-card {
+      position: relative;
+      width: clamp(50px, 6.4vw, 68px);
+      height: calc(100% - 4px);
+      flex-shrink: 0;
+      background: #faf4e3;
+      color: #181c20;
+      border-radius: 7px;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 0 #b8ab8e, 0 5px 10px rgba(0,0,0,0.42);
+      padding: 2px 3px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      animation: jokerSway 3.4s ease-in-out infinite;
+    }
+    .joker-card:hover { animation: none; transform: translateY(-2px) scale(1.04); z-index: 8; }
+    .joker-card.selected {
+      animation: none;
+      transform: translateY(-2px) scale(1.04);
+      border-color: var(--gold);
+      box-shadow: 0 3px 0 var(--gold-d), 0 0 0 2px var(--gold);
+      z-index: 12;
+    }
+    .joker-card.anim-pop { animation: jokerTrigger 0.28s steps(5); }
+
+    .ed-foil { background: linear-gradient(135deg, #d6efff, #8ccdff, #e5f6ff); }
+    .ed-holo { background: linear-gradient(135deg, #ffe0e3, #ff99a4, #ffe79e); }
+    .ed-poly { background: linear-gradient(135deg, #fff08c, #8ef5b5, #8cd4ff, #ff99a4); }
+
+    .rar-pill {
+      width: 100%;
+      border-radius: 3px;
+      font-size: 8px;
+      text-align: center;
+      color: #fff;
+      padding: 1px 2px;
+      line-height: 1;
+    }
+    .r-comun { background: #0084e6; }
+    .r-poco_comun { background: #2d9c5e; }
+    .r-raro { background: #e03c34; }
+    .r-legendario { background: #c46d0c; }
+
+    .jc-name { font-size: clamp(8px, 1vw, 10px); text-align: center; line-height: 0.96; max-height: 18px; overflow: hidden; color: #1a2026; }
+    .jc-live { font-size: 9px; color: #d92626; background: rgba(255,255,255,0.78); padding: 0 3px; border-radius: 3px; }
+
+    /* Consumable Card */
+    .lot-card {
+      width: clamp(48px, 6vw, 64px);
+      height: calc(100% - 4px);
+      flex-shrink: 0;
+      background: #fff1cc;
+      color: #211508;
+      border-radius: 7px;
+      border: 2px solid #fe5f55;
+      box-shadow: 0 3px 0 #942620, 0 5px 10px rgba(0,0,0,0.42);
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .lot-card:hover { transform: translateY(-2px) scale(1.04); }
+
+    /* Floating Balatro Joker Popover */
+    #joker-popover {
+      position: absolute;
+      top: clamp(82px, 23vh, 112px);
+      left: 12px;
+      z-index: 45;
+      width: min(330px, 90%);
+      background: var(--slate);
+      border-radius: 10px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 5px 0 #111619, 0 12px 24px rgba(0,0,0,0.65);
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Main Open Play Zone */
+    #stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Open Transparent Canvas for 5 Spinning 3D Dice */
+    .open-arena {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #dice-canvas {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Balatro Bottom Action Bar (Compact & Airy) */
+    .bal-playbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: clamp(38px, 11.2vh, 52px);
+      flex-shrink: 0;
+      padding: 0 4px;
+    }
+    .bal-playbar .btn-play-main {
+      height: 100%;
+      flex: 1.3;
+      max-width: 215px;
+      font-size: clamp(13px, 1.75vw, 19px);
+      padding: 4px 10px;
+    }
+    .bal-playbar .btn-sub {
+      font-size: clamp(9px, 1.1vw, 11px);
+      opacity: 0.92;
+      margin-top: 1px;
+    }
+    .bal-mid-pill {
+      height: 100%;
+      background: rgba(25, 31, 35, 0.84);
+      border-radius: 9px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
+    }
+    .bal-mid-pill .bal-btn {
+      height: 100%;
+      font-size: clamp(10px, 1.25vw, 12px);
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    /* =====================================================================
+       3. BALATRO BLIND SELECT TOWERS
+       ===================================================================== */
+    .blinds-row {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(7px, 1.2vw, 12px);
+      padding-top: 2px;
+      align-items: stretch;
+    }
+    .blind-tower {
+      background: var(--slate);
+      border-radius: 12px 12px 9px 9px;
+      box-shadow: 0 5px 0 #14191c, 0 10px 20px rgba(0,0,0,0.45);
+      padding: clamp(5px, 1vh, 8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      position: relative;
+      transition: transform 0.14s;
+      overflow: hidden;
+    }
+    .blind-tower.active {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px var(--gold), 0 6px 0 #14191c, 0 14px 22px rgba(0,0,0,0.55);
+    }
+    .blind-tower.dim { opacity: 0.56; }
+
+    /* =====================================================================
+       4. BALATRO SHOP CURTAIN (LA CANTINA — ZERO OVERLAP!)
+       ===================================================================== */
+    .shop-curtain {
+      flex: 1;
+      min-height: 0;
+      background: var(--slate);
+      border-radius: 12px;
+      border-top: 4px solid var(--red);
+      box-shadow: 0 5px 0 #14191c, 0 12px 24px rgba(0,0,0,0.55);
+      padding: clamp(5px, 1vh, 8px) clamp(6px, 1vw, 9px);
+      display: grid;
+      grid-template-columns: clamp(106px, 14.5vw, 138px) 1fr;
+      gap: clamp(6px, 1vw, 9px);
+      overflow: hidden;
+    }
+    .shop-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      min-height: 0;
+    }
+    .shop-left .bal-btn { flex: 1; font-size: clamp(12px, 1.55vw, 15px); padding: 4px 6px; border-radius: 8px; }
+
+    .shop-right {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .shop-shelf {
+      flex: 1;
+      min-height: 0;
+      background: var(--well);
+      border-radius: 9px;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.55);
+      padding: 5px;
+      display: grid;
+      gap: 5px;
+      overflow: hidden;
+    }
+    .shelf-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shelf-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .shop-item-card {
+      background: var(--slate-hi);
+      border-radius: 8px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      box-shadow: 0 3px 0 #14191c;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .shop-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+    .price-pill {
+      flex-shrink: 0;
+      background: #111619;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      border-radius: 5px;
+      padding: 1px 4px;
+      font-size: clamp(10px, 1.25vw, 12px);
+      line-height: 1;
+    }
+
+    /* Floating Popups on Jokers */
+    @keyframes popUp {
+      0% { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      80% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -32px) scale(0.95); }
+    }
+    .px-callout {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      z-index: 65;
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 15px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 3px 0 #000;
+      animation: popUp 0.72s steps(10) forwards;
+    }
+
+    /* =====================================================================
+       5. BALATRO MODALS (Play / Deck Carousel / Collection / Options / Rules)
+       ===================================================================== */
+    #modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(8, 12, 16, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      background: var(--slate);
+      border-radius: 16px;
+      border: 4px solid #556673;
+      box-shadow: 0 8px 0 #111619, 0 20px 40px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 9px 14px;
+      background: var(--well);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 20px; color: var(--cream); text-shadow: 0 2px 0 #000; }
+    .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+
+    /* Balatro Deck Carousel inside Play Modal */
+    .play-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .play-tabs .bal-btn { flex: 1; font-size: 16px; padding: 8px; }
+    .deck-carousel {
+      display: grid;
+      grid-template-columns: 44px 132px 1fr 44px;
+      gap: 12px;
+      align-items: center;
+      background: var(--well);
+      border-radius: 12px;
+      padding: 12px 10px;
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.55);
+    }
+    .deck-visual {
+      height: 126px;
+      border-radius: 10px;
+      border: 4px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.45);
+      transform: rotate(-3deg);
+    }
+
+    table.bal-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.bal-table th { text-align: left; font-size: 12px; color: var(--gold); padding-bottom: 5px; border-bottom: 2px solid #3c4a54; }
+    table.bal-table td { padding: 5px 4px; border-bottom: 2px solid rgba(255,255,255,0.06); }
+
+    .coll-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translate(-50%, -22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.16s, transform 0.16s;
+      background: var(--slate);
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 6px 16px;
+      font-size: 15px;
+      color: var(--gold);
+      box-shadow: 0 5px 0 #111619;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    ::-webkit-scrollbar { height: 5px; width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 195, 59, 0.45); border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div id="crt-overlay"></div>
+
+  <!-- Portrait Orientation Guard -->
+  <div id="rotate-guard">
+    <div style="font-size:34px;color:#f5c33b;text-shadow:0 3px 0 #000;">CUBILETRO</div>
+    <div class="bal-box" style="padding:16px 20px;max-width:300px;">
+      <div style="font-size:20px;color:#fff;margin-bottom:6px;">Gira tu pantalla</div>
+      <div style="font-size:14px;color:#98aab5;">CUBILETRO se juega únicamente en formato horizontal (landscape).</div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       1. BALATRO-STYLE MAIN MENU
+       =================================================================== -->
+  <section id="menu-screen">
+    <canvas id="menu-bg-dice"></canvas>
+
+    <div class="menu-top-strip">
+      <div class="ver-tag">v4.3 · BALATRO PIXEL</div>
+      <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
+    </div>
+
+    <div class="menu-center-hero">
+      <div class="balatro-logo-wrap">
+        <span class="logo-chunk">CUBI</span>
+        <div class="logo-center-card">
+          <div class="logo-card-corner" style="text-align:left;">A</div>
+          <canvas id="menu-logo-ace" width="54" height="54" style="width:72%;height:auto;"></canvas>
+          <div class="logo-card-corner" style="text-align:right;transform:rotate(180deg);">A</div>
+        </div>
+        <span class="logo-chunk">LETRO</span>
+      </div>
+    </div>
+
+    <!-- Exact Balatro Bottom Floating Pill Dock -->
+    <div class="balatro-dock">
+      <div class="dock-profile">
+        <div class="dock-profile-lbl">MEJOR MANO</div>
+        <div id="menu-profile-best" class="dock-profile-val">0</div>
+      </div>
+      <button id="menu-play" class="bal-btn btn-blue dock-btn-play">JUGAR</button>
+      <button id="menu-options" class="bal-btn btn-orange dock-btn-sec">OPCIONES</button>
+      <button id="menu-collection" class="bal-btn btn-green dock-btn-sec">COLECCIÓN</button>
+      <button id="menu-rules" class="bal-btn btn-red dock-btn-sec">REGLAS</button>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       2. BALATRO HORIZONTAL GAMEPLAY SCREEN
+       =================================================================== -->
+  <section id="game-screen" class="hidden">
+    <!-- LEFT MATTE CHARCOAL PILLAR -->
+    <aside class="bal-sidebar">
+      <!-- Blind Header -->
+      <div id="hud-banner" class="blind-header bh-small">
+        <div id="hud-blind-name" class="bh-top">Ciega Chica</div>
+        <div class="bh-body">
+          <div id="hud-coin" class="blind-coin" style="background:#009dff;color:#fff;">★</div>
+          <div class="bh-goal-col">
+            <div id="hud-goal-lbl" class="bh-goal-lbl">Puntaje mínimo</div>
+            <div class="bh-goal-val">
+              <span id="hud-target">500</span>
+            </div>
+            <div id="hud-reward" class="bh-reward">Recompensa: $$$</div>
+          </div>
+        </div>
+        <div id="hud-boss-desc" class="bh-boss-rule hidden"></div>
+      </div>
+
+      <!-- Round Score -->
+      <div class="bal-well round-pill">
+        <div class="rp-row">
+          <span class="rp-lbl">Puntaje</span>
+          <span id="hud-score" class="rp-val">0</span>
+        </div>
+        <div class="rp-track">
+          <div id="hud-progress" class="rp-fill"></div>
+        </div>
+      </div>
+
+      <!-- Hand + Big Blue Chips × Big Red Mult Pills -->
+      <div class="bal-well formula-well">
+        <canvas id="flame-canvas" width="120" height="64"></canvas>
+        <div class="formula-content">
+          <div class="f-hand-row">
+            <span id="hud-hand-name" class="f-hand-name">Par</span>
+            <span id="hud-hand-lvl" class="f-hand-lvl">Nv.1</span>
+          </div>
+          <div class="cm-row">
+            <div id="box-chips" class="pill-chips"><span id="hud-chips">0</span></div>
+            <div class="pill-x">×</div>
+            <div id="box-mult" class="pill-mult"><span id="hud-mult">0</span></div>
+          </div>
+          <div id="hud-formula-sub" class="f-sub"></div>
+        </div>
+      </div>
+
+      <!-- Iconic Balatro Bottom-Left Buttons & Counters -->
+      <div class="side-footer">
+        <div class="sf-btns">
+          <button id="btn-info" class="bal-btn btn-red">Jugadas</button>
+          <button id="btn-pause" class="bal-btn btn-orange">Opciones</button>
+        </div>
+        <div class="sf-stats">
+          <div class="sf-pair">
+            <div class="bal-well sf-box">
+              <div class="sf-lbl">Manos</div>
+              <div id="hud-hands" class="bal-deep sf-num-well" style="color:#009dff;">4</div>
+            </div>
+            <div class="bal-well sf-box">
+              <div class="sf-lbl">Tiros</div>
+              <div id="hud-rerolls" class="bal-deep sf-num-well" style="color:#fe5f55;">6</div>
+            </div>
+          </div>
+          <div id="hud-money" class="bal-well sf-money">$4</div>
+          <div class="sf-pair">
+            <div class="bal-well sf-box">
+              <div class="sf-lbl">Mesa</div>
+              <div id="hud-ante" class="bal-deep sf-num-well" style="color:#f59c24;font-size:16px;">1/8</div>
+            </div>
+            <div class="bal-well sf-box">
+              <div class="sf-lbl">Ronda</div>
+              <div id="hud-round" class="bal-deep sf-num-well" style="color:#f59c24;font-size:16px;">1</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT OPEN SWIRLING GREEN FELT -->
+    <main class="felt-stage">
+      <!-- Top Translucent Recesses (Amuletos + Lotería) -->
+      <section class="top-wells">
+        <div class="well-slot-bar" id="amuletos-tray"></div>
+        <div class="well-slot-bar" id="consumables-tray"></div>
+      </section>
+
+      <!-- Floating Inline Balatro Joker Inspector Popover -->
+      <div id="joker-popover" class="hidden"></div>
+
+      <!-- Open Play Stage (Dice / Blinds / Cash Out / Shop) -->
+      <section id="stage"></section>
+    </main>
+  </section>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="hidden">
+    <div id="modal-box" class="modal-card"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. SETTINGS, HAPTICS, BALATRO 7/4 ADAPTIVE MUSIC & DISTINCT FOLEY SFX
+    // =========================================================================
+    const Settings = {
+      music: true, musicVol: 0.7, sfx: true, crt: true, haptics: true, speed: 1, bestHand: 0,
+      load() {
+        try {
+          const s = JSON.parse(localStorage.getItem("cubiletro_settings_v3") || "{}");
+          if (typeof s.music === "boolean") this.music = s.music;
+          if (typeof s.musicVol === "number" && s.musicVol > 0 && s.musicVol <= 1) this.musicVol = s.musicVol;
+          if (typeof s.sfx === "boolean") this.sfx = s.sfx;
+          if (typeof s.crt === "boolean") this.crt = s.crt;
+          if (typeof s.haptics === "boolean") this.haptics = s.haptics;
+          if (s.speed === 1 || s.speed === 2) this.speed = s.speed;
+          if (typeof s.bestHand === "number") this.bestHand = s.bestHand;
+        } catch (_) {}
+        document.body.classList.toggle("no-crt", !this.crt);
+      },
+      save() {
+        try {
+          localStorage.setItem("cubiletro_settings_v3", JSON.stringify({
+            music:this.music, musicVol:this.musicVol, sfx:this.sfx, crt:this.crt,
+            haptics:this.haptics, speed:this.speed, bestHand:this.bestHand
+          }));
+        } catch (_) {}
+        document.body.classList.toggle("no-crt", !this.crt);
+      }
+    };
+    Settings.load();
+
+    // Try Web Orientation Lock when supported
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (_) {}
+
+    function vibrate(ms) {
+      if (!Settings.haptics) return;
+      try {
+        if (window.AndroidHaptics && typeof window.AndroidHaptics.vibrate === "function") window.AndroidHaptics.vibrate(ms);
+        else if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (_) {}
+    }
+
+    const AudioCore = {
+      ctx: null, master: null, sfxGain: null, musicGain: null, musicFilter: null, noiseBuf: null,
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+          this.master = this.ctx.createDynamicsCompressor();
+          this.master.threshold.value = -14;
+          this.master.knee.value = 18;
+          this.master.ratio.value = 4;
+          this.master.attack.value = 0.005;
+          this.master.release.value = 0.14;
+          this.master.connect(this.ctx.destination);
+
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.gain.value = 0.88;
+          this.sfxGain.connect(this.master);
+
+          this.musicFilter = this.ctx.createBiquadFilter();
+          this.musicFilter.type = "lowpass";
+          this.musicFilter.frequency.value = 2200;
+          this.musicFilter.Q.value = 0.7;
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = Settings.music ? 0.34 * Settings.musicVol : 0.0001;
+          this.musicFilter.connect(this.musicGain);
+          this.musicGain.connect(this.master);
+
+          // Pre-allocated 1.2s white noise buffer reused across all foley & drums (zero GC spikes)
+          const len = Math.floor(this.ctx.sampleRate * 1.2);
+          this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        }
+        if (this.ctx.state === "suspended" && !document.hidden) {
+          this.ctx.resume().catch(() => {});
+        }
+        if (Settings.music) Music.start();
+        return this.ctx;
+      }
+    };
+
+    const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    // =========================================================================
+    // BALATRO-INSPIRED 7/4 ADAPTIVE LO-FI JAZZ-SYNTH SOUNDTRACK
+    // Dynamically morphs between Main Menu, Table, Boss Blind, La Cantina (Shop) & Pause
+    // =========================================================================
+    const Music = {
+      timer: null, step: 0, cycle: 0, nextTime: 0, running: false,
+      // 8-bar D-Dorian / smoky casino progression in 7/4 (14 eighth-note steps per bar)
+      bars: [
+        { bass:[38,45,48,38], chord:[50,57,60,64,65], mel:{ 0:69, 3:72, 6:74, 8:72, 10:69, 12:65 } }, // Dm9
+        { bass:[38,43,45,38], chord:[50,57,60,64,65], mel:{ 0:64, 4:65, 6:69, 10:67, 12:64 } },       // Dm9
+        { bass:[43,38,41,43], chord:[47,53,57,60,64], mel:{ 0:71, 3:74, 6:76, 8:74, 10:71, 12:67 } }, // G13
+        { bass:[43,47,45,43], chord:[47,53,57,60,64], mel:{ 0:69, 6:67, 10:65, 12:64 } },             // G13
+        { bass:[34,41,45,34], chord:[46,53,57,62,64], mel:{ 0:74, 3:76, 6:77, 10:74, 12:69 } },       // Bbmaj7#11
+        { bass:[33,40,43,33], chord:[45,52,55,61,65], mel:{ 0:73, 3:76, 6:79, 8:77, 10:76, 12:73 } }, // A7b13
+        { bass:[38,45,48,41], chord:[50,57,60,64,65], mel:{ 0:74, 3:72, 6:69, 10:65, 12:69 } },       // Dm9
+        { bass:[40,46,33,37], chord:[52,58,62,65], chord2:[45,55,61,64], mel:{ 0:70, 4:69, 8:67, 10:64, 12:61 } } // Em7b5 -> A7alt
+      ],
+      getMode() {
+        if (typeof screenMode === "undefined" || screenMode === "menu") return "menu";
+        if (typeof state !== "undefined" && state) {
+          if (state.phase === "shop") return "shop";
+          if (state.phase === "playing" && state.blindIdx === 2) return "boss";
+          if (state.phase === "gameover") return "gameover";
+        }
+        return "table";
+      },
+      syncMix() {
+        const ctx = AudioCore.ctx;
+        if (!ctx || !AudioCore.musicGain || !AudioCore.musicFilter) return;
+        const now = ctx.currentTime;
+        const mode = this.getMode();
+        const modal = typeof isModalOpen === "function" && isModalOpen();
+        const targetGain = Settings.music ? (mode === "gameover" ? 0.14 : 0.34) * Settings.musicVol : 0.0001;
+        const baseCut = mode === "shop" ? 3400 : mode === "boss" ? 1500 : mode === "menu" ? 2350 : 2150;
+        const targetCut = modal ? 680 : baseCut;
+        AudioCore.musicGain.gain.setTargetAtTime(targetGain, now, 0.14);
+        AudioCore.musicFilter.frequency.setTargetAtTime(targetCut, now, 0.16);
+      },
+      start() {
+        if (!Settings.music || this.running) { this.syncMix(); return; }
+        const ctx = AudioCore.ctx; if (!ctx) return;
+        this.running = true;
+        this.nextTime = ctx.currentTime + 0.08;
+        this.syncMix();
+        this.timer = setInterval(() => this.scheduler(), 65);
+      },
+      stop() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        this.running = false;
+        this.syncMix();
+      },
+      scheduler() {
+        const ctx = AudioCore.ctx;
+        if (!ctx || !Settings.music || ctx.state !== "running") return;
+        if (this.nextTime < ctx.currentTime - 0.35) this.nextTime = ctx.currentTime + 0.05;
+        while (this.nextTime < ctx.currentTime + 0.18) {
+          this.scheduleStep(this.step, this.nextTime);
+          const mode = this.getMode();
+          const bpm = mode === "boss" ? 111 : mode === "shop" ? 108 : mode === "menu" ? 101 : 104;
+          const eighth = 60 / bpm / 2;
+          // Gentle jazzy swing on alternating eighth notes
+          const swing = (this.step % 2 === 0) ? 1.055 : 0.945;
+          this.nextTime += eighth * swing;
+          this.step = (this.step + 1) % 112;
+          if (this.step === 0) this.cycle++;
+        }
+      },
+      scheduleStep(s, t) {
+        const mode = this.getMode();
+        const barIdx = Math.floor(s / 14), beat = s % 14;
+        const bar = this.bars[barIdx];
+        const chord = (beat >= 8 && bar.chord2) ? bar.chord2 : bar.chord;
+        const eighth = 0.28;
+
+        // 1. Warm Rhodes Electric Piano Chords (7/4 hypnotic Balatro pulse)
+        if (mode === "shop") {
+          // Bouncy upbeat lounge stabs in La Cantina
+          if (beat === 0 || beat === 3 || beat === 6 || beat === 10) {
+            this.playRhodes(chord, t, beat === 0 ? eighth * 2.6 : eighth * 1.6, beat === 0 ? 0.13 : 0.09);
+          }
+          // Playful vibraphone chord arpeggio in Shop
+          if (beat % 2 === 0) {
+            const arpNote = chord[(beat / 2) % chord.length] + 12;
+            this.playVibe(arpNote, t, 0.36, 0.075);
+          }
+        } else {
+          // Lush sustained Rhodes swell on beat 0 and syncopated 7/4 accent on beat 8 (or bar 7 turnaround)
+          if (beat === 0) this.playRhodes(chord, t, eighth * 7.2, mode === "menu" ? 0.14 : 0.12);
+          else if (beat === 8) this.playRhodes(chord, t, eighth * 5.2, mode === "boss" ? 0.12 : 0.095);
+        }
+
+        // 2. Deep Velvety 7/4 Bass Ostinato (3 + 3 + 2 + 2 + 2 + 2 sway)
+        const bSlots = { 0:0, 3:1, 6:2, 8:0, 10:3, 12:1 };
+        if (bSlots[beat] !== undefined) {
+          const bn = bar.bass[bSlots[beat]] + (mode === "boss" ? -12 : 0);
+          const clampB = bn < 31 ? bn + 12 : bn;
+          this.playBass(clampB, t, (beat === 0 || beat === 6) ? eighth * 2.4 : eighth * 1.5, mode === "boss" ? 0.28 : 0.23);
+        }
+
+        // 3. Iconic Dreamy Balatro Lead Motif (full in menu, breathing on table, eerie bells on boss)
+        const mNote = bar.mel[beat];
+        if (mNote !== undefined) {
+          if (mode === "menu" || (mode === "table" && this.cycle % 2 === 0)) {
+            this.playLead(mNote, t, eighth * 2.5, mode === "menu" ? 0.13 : 0.105);
+          } else if (mode === "boss" && (beat === 0 || beat === 6 || beat === 10)) {
+            this.playVibe(mNote + 12, t, 0.55, 0.085);
+          }
+        }
+
+        // 4. Lo-Fi Brushed Casino Percussion in 7/4
+        if (mode !== "gameover") {
+          const drumVol = mode === "menu" ? 0.55 : mode === "shop" ? 0.95 : 0.85;
+          if (beat === 0 || beat === 6 || (mode === "boss" && beat === 10) || (mode !== "menu" && beat === 10)) {
+            this.playKick(t, 0.26 * drumVol);
+          }
+          if (beat === 4 || beat === 12 || (mode === "shop" && beat === 8)) {
+            this.playBrushSnare(t, 0.11 * drumVol);
+          }
+          if (mode === "shop" || beat % 2 === 0 || beat === 3 || beat === 9) {
+            this.playHat(t, (beat % 2 === 0 ? 0.055 : 0.032) * drumVol, beat === 12);
+          }
+        }
+      },
+      playRhodes(notes, t, dur, vol) {
+        const ctx = AudioCore.ctx;
+        const per = vol / Math.sqrt(notes.length);
+        // Subtle lo-fi tape wow pitch drift
+        const drift = 1 + Math.sin(t * 0.7) * 0.0018;
+        for (const m of notes) {
+          const f = midiHz(m) * drift;
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+          o1.type = "sine"; o1.frequency.setValueAtTime(f, t);
+          o2.type = "triangle"; o2.frequency.setValueAtTime(f * 2, t);
+          o2.detune.setValueAtTime(4, t);
+          const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.16, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(per, t + 0.022);
+          g.gain.exponentialRampToValueAtTime(per * 0.45, t + Math.min(0.28, dur * 0.4));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(AudioCore.musicFilter);
+          o1.start(t); o2.start(t); o1.stop(t + dur + 0.04); o2.stop(t + dur + 0.04);
+        }
+      },
+      playBass(m, t, dur, vol) {
+        const ctx = AudioCore.ctx, f = midiHz(m);
+        const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f, t);
+        flt.type = "lowpass"; flt.frequency.setValueAtTime(340, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(flt); flt.connect(g); g.connect(AudioCore.musicFilter);
+        o.start(t); o.stop(t + dur + 0.03);
+      },
+      playLead(m, t, dur, vol) {
+        const ctx = AudioCore.ctx, f = midiHz(m);
+        const emit = (time, amp) => {
+          const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+          const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, time);
+          o2.type = "triangle"; o2.frequency.setValueAtTime(f, time); o2.detune.setValueAtTime(-5, time);
+          lfo.frequency.setValueAtTime(4.8, time); lfoG.gain.setValueAtTime(5, time);
+          lfo.connect(lfoG); lfoG.connect(o.detune); lfoG.connect(o2.detune);
+          const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.28, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(amp, time + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          o.connect(g); o2.connect(g2); g2.connect(g); g.connect(AudioCore.musicFilter);
+          lfo.start(time); o.start(time); o2.start(time);
+          lfo.stop(time + dur + 0.04); o.stop(time + dur + 0.04); o2.stop(time + dur + 0.04);
+        };
+        emit(t, vol);
+        emit(t + 0.41, vol * 0.28); // Dreamy hypnotic tape echo!
+      },
+      playVibe(m, t, dur, vol) {
+        const ctx = AudioCore.ctx, f = midiHz(m);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(AudioCore.musicFilter);
+        o.start(t); o.stop(t + dur + 0.03);
+      },
+      playKick(t, vol) {
+        const ctx = AudioCore.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(118, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        o.connect(g); g.connect(AudioCore.musicFilter);
+        o.start(t); o.stop(t + 0.16);
+      },
+      playBrushSnare(t, vol) {
+        const ctx = AudioCore.ctx, src = ctx.createBufferSource();
+        src.buffer = AudioCore.noiseBuf;
+        const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        flt.type = "bandpass"; flt.frequency.setValueAtTime(1850, t); flt.Q.value = 0.9;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+        src.connect(flt); flt.connect(g); g.connect(AudioCore.musicFilter);
+        src.start(t, Math.random() * 0.6, 0.11);
+      },
+      playHat(t, vol, open = false) {
+        const ctx = AudioCore.ctx, src = ctx.createBufferSource();
+        src.buffer = AudioCore.noiseBuf;
+        const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        const dur = open ? 0.09 : 0.028;
+        flt.type = "highpass"; flt.frequency.setValueAtTime(6800, t);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(AudioCore.musicFilter);
+        src.start(t, Math.random() * 0.6, dur + 0.02);
+      }
+    };
+
+    // =========================================================================
+    // DISTINCT PROCEDURAL FOLEY & ARCADE SFX ENGINE (Unique FX for Every Action!)
+    // =========================================================================
+    const Sound = {
+      ctx() {
+        const c = AudioCore.ensure();
+        return Settings.sfx ? c : null;
+      },
+      tone(f0, dur = 0.08, type = "triangle", vol = 0.1, delay = 0, f1 = null) {
+        const ctx = this.ctx(); if (!ctx) return;
+        const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(Math.max(25, f0), t);
+        if (f1 !== null) o.frequency.exponentialRampToValueAtTime(Math.max(25, f1), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.008, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(AudioCore.sfxGain);
+        o.start(t); o.stop(t + dur + 0.02);
+      },
+      noise(dur = 0.04, freq = 1200, q = 1.8, vol = 0.12, delay = 0, type = "bandpass", f1 = null) {
+        const ctx = this.ctx(); if (!ctx || !AudioCore.noiseBuf) return;
+        const t = ctx.currentTime + delay, src = ctx.createBufferSource();
+        src.buffer = AudioCore.noiseBuf;
+        const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+        flt.type = type; flt.frequency.setValueAtTime(freq, t); flt.Q.value = q;
+        if (f1 !== null) flt.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.006, dur * 0.25));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(AudioCore.sfxGain);
+        src.start(t, Math.random() * 0.5, dur + 0.02);
+      },
+
+      // --- 1. UI & Navigation (each control type has its own sound) ---
+      uiBtn() {
+        this.tone(840, 0.036, "triangle", 0.09, 0, 620);
+        this.noise(0.014, 2400, 2.0, 0.06);
+        vibrate(10);
+      },
+      uiClose() {
+        this.tone(430, 0.075, "sine", 0.09, 0, 210);
+        this.noise(0.035, 950, 1.2, 0.045, 0, "bandpass", 420);
+        vibrate(8);
+      },
+      uiToggle(on) {
+        if (on) { this.tone(520, 0.035, "triangle", 0.085); this.tone(860, 0.055, "sine", 0.095, 0.032); }
+        else    { this.tone(410, 0.038, "triangle", 0.08); this.tone(245, 0.055, "sine", 0.08, 0.032); }
+        vibrate(10);
+      },
+      uiTab() {
+        this.noise(0.018, 3200, 2.4, 0.075);
+        this.tone(660, 0.028, "sine", 0.07, 0.005, 760);
+        vibrate(8);
+      },
+      uiReorder() {
+        this.noise(0.065, 420, 1.8, 0.09, 0, "bandpass", 1350);
+        this.tone(560, 0.04, "triangle", 0.075, 0.042, 680);
+        vibrate(12);
+      },
+      amuletoSelect() {
+        this.tone(540, 0.055, "sine", 0.1, 0, 640);
+        this.tone(1080, 0.04, "triangle", 0.04, 0.01);
+        vibrate(10);
+      },
+
+      // --- 2. Dice Physical Foley (completely distinct from UI buttons!) ---
+      dieLock() {
+        // Tactile ivory/wood magnetic snap UP into locked slot
+        this.tone(620, 0.048, "triangle", 0.12, 0, 920);
+        this.noise(0.02, 2600, 3.2, 0.09);
+        this.tone(1480, 0.032, "sine", 0.055, 0.016);
+        vibrate(15);
+      },
+      dieUnlock() {
+        // Soft green-felt release drop DOWN onto the table (totally distinct from buttons!)
+        this.tone(330, 0.068, "sine", 0.11, 0, 165);
+        this.noise(0.055, 580, 1.1, 0.095, 0.008, "lowpass", 280);
+        vibrate(10);
+      },
+      lockAll() {
+        [600, 740, 910].forEach((f, i) => {
+          this.tone(f, 0.042, "triangle", 0.095, i * 0.028, f * 1.15);
+          this.noise(0.016, 2300 + i * 300, 3.0, 0.065, i * 0.028);
+        });
+        vibrate(18);
+      },
+      unlockAll() {
+        // Soft felt cascade drop
+        this.noise(0.095, 760, 1.0, 0.085, 0, "lowpass", 240);
+        [340, 265, 195].forEach((f, i) => this.tone(f, 0.055, "sine", 0.09, i * 0.028, f * 0.72));
+        vibrate(14);
+      },
+      shakeCup() {
+        // Leather cubilete cup thump + 5 bone-on-leather rattles
+        this.tone(148, 0.09, "sine", 0.14, 0, 88);
+        for (let i = 0; i < 5; i++) {
+          this.noise(0.03, 780 + i * 190 + Math.random() * 140, 2.5, 0.11, i * 0.038);
+          this.tone(380 + i * 55, 0.022, "triangle", 0.05, i * 0.038);
+        }
+        vibrate(26);
+      },
+      bounce(k = 1, mat = "hueso") {
+        const v = Math.max(0.25, Math.min(1.1, k));
+        if (mat === "vidrio") {
+          this.tone(2550 + Math.random() * 750, 0.065, "sine", 0.08 * v);
+          this.noise(0.018, 4200, 3.5, 0.09 * v);
+        } else if (mat === "oro" || mat === "acero") {
+          const mf = 1650 + Math.random() * 550;
+          this.tone(mf, 0.075, "sine", 0.085 * v);
+          this.tone(mf * 1.48, 0.05, "triangle", 0.045 * v);
+          this.noise(0.02, 2400, 2.8, 0.07 * v);
+        } else {
+          // Authentic ivory/bone clack on casino felt table
+          this.noise(0.028, 1050 + Math.random() * 750, 2.3, 0.13 * v);
+          this.tone(210 + Math.random() * 95, 0.034, "triangle", 0.075 * v, 0, 120);
+        }
+      },
+      dieBag() {
+        // Leather pouch rustle + 2 quiet ivory clinks
+        this.noise(0.09, 880, 1.0, 0.09, 0, "bandpass", 520);
+        this.noise(0.022, 1950, 3.0, 0.075, 0.035);
+        this.noise(0.02, 2350, 3.2, 0.065, 0.072);
+        vibrate(12);
+      },
+
+      // --- 3. Hand Scoring & Balatro Escalation ---
+      playHand() {
+        this.noise(0.065, 420, 1.2, 0.11, 0, "bandpass", 1500);
+        this.tone(240, 0.075, "triangle", 0.12, 0, 420);
+        vibrate(18);
+      },
+      chip(step = 0) {
+        // Balatro rising ceramic poker-chip clack!
+        const f = 410 * Math.pow(1.068, Math.min(step, 22));
+        this.noise(0.014, 2900, 3.4, 0.09);
+        this.tone(f, 0.095, "triangle", 0.14);
+        this.tone(f * 2, 0.055, "sine", 0.055, 0.008);
+      },
+      mult(step = 0, isX = false) {
+        const f = (isX ? 440 : 320) * Math.pow(1.072, Math.min(step, 18));
+        if (isX) {
+          // Dramatic Balatro X-Mult slam!
+          this.tone(108, 0.18, "sine", 0.24, 0, 44);
+          this.tone(f, 0.2, "sawtooth", 0.085);
+          this.tone(f * 1.5, 0.22, "triangle", 0.1, 0.025);
+          this.tone(f * 2, 0.18, "sine", 0.08, 0.045);
+          this.noise(0.045, 2200, 1.4, 0.09);
+          vibrate(32);
+        } else {
+          // Warm punchy +Mult hit
+          this.tone(f, 0.11, "sawtooth", 0.065);
+          this.tone(f * 0.5, 0.09, "triangle", 0.11);
+          this.noise(0.02, 1600, 2.0, 0.05);
+          vibrate(12);
+        }
+      },
+      scoreTotal(hot = false) {
+        this.tone(130, 0.16, "sine", 0.18, 0, 62);
+        [440, 554.37, 659.25, 880].forEach((n, i) => this.tone(n, 0.19, "triangle", 0.085, i * 0.042));
+        if (hot) this.noise(0.24, 1800, 0.8, 0.11, 0.02, "bandpass", 600);
+        vibrate(hot ? 36 : 22);
+      },
+      shatter() {
+        this.noise(0.14, 3800, 0.9, 0.22, 0, "highpass");
+        [2700, 3900, 3200, 5100, 4400, 6100].forEach((f, i) =>
+          this.tone(f, 0.055, "sine", 0.07, i * 0.018, f * 0.78)
+        );
+        vibrate(45);
+      },
+      blocked() {
+        this.tone(168, 0.12, "sawtooth", 0.085, 0, 138);
+        this.tone(154, 0.12, "triangle", 0.09, 0.02, 126);
+        vibrate(30);
+      },
+
+      // --- 4. Economy & La Cantina (Shop) Unique Foley ---
+      coin() {
+        this.tone(1318.5, 0.08, "sine", 0.1, 0);
+        this.tone(1760, 0.16, "sine", 0.11, 0.055);
+        this.tone(2637, 0.09, "triangle", 0.035, 0.058);
+        vibrate(14);
+      },
+      cashOut() {
+        [1046.5, 1318.5, 1568, 1760, 2093].forEach((f, i) => {
+          this.tone(f, 0.13, "sine", 0.095, i * 0.052);
+          this.tone(f * 1.5, 0.07, "triangle", 0.03, i * 0.052 + 0.01);
+        });
+        vibrate(24);
+      },
+      buyAmuleto() {
+        // Counter bell + tactile velvet placement
+        this.tone(210, 0.07, "sine", 0.13, 0, 120);
+        this.tone(1568, 0.18, "sine", 0.1, 0.02);
+        this.tone(2093, 0.14, "triangle", 0.05, 0.045);
+        vibrate(18);
+      },
+      sellAmuleto() {
+        this.noise(0.045, 1400, 1.5, 0.07, 0, "bandpass", 650);
+        this.tone(1174.7, 0.07, "sine", 0.09, 0.035);
+        this.tone(1568, 0.14, "sine", 0.1, 0.085);
+        vibrate(14);
+      },
+      shopReroll() {
+        // Mechanical roulette/slot wheel spin ticks (distinct from dice cup!)
+        const times = [0, 0.038, 0.08, 0.128, 0.185, 0.252];
+        times.forEach((dt, i) => {
+          this.tone(720 + i * 75, 0.024, "triangle", 0.085, dt, 480);
+          this.noise(0.014, 2100 + i * 160, 3.0, 0.065, dt);
+        });
+        vibrate(20);
+      },
+      drinkMezcal() {
+        // Bottle cork pop + liquid glugs + sparkling level-up chime!
+        this.tone(210, 0.055, "sine", 0.15, 0, 690); // cork pop!
+        this.tone(330, 0.05, "sine", 0.1, 0.075, 510); // glug 1
+        this.tone(390, 0.05, "sine", 0.1, 0.14, 600);  // glug 2
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => this.tone(f, 0.18, "sine", 0.08, 0.20 + i * 0.045));
+        vibrate(22);
+      },
+      loteriaUse() {
+        // Mystical harp shimmer arpeggio
+        this.noise(0.18, 1200, 1.4, 0.06, 0, "bandpass", 3600);
+        [587.33, 698.46, 880, 1046.5, 1318.5].forEach((f, i) =>
+          this.tone(f, 0.24, "sine", 0.085, i * 0.048)
+        );
+        vibrate(22);
+      },
+      loteriaStore() {
+        // Crisp card-tuck into bag
+        this.noise(0.055, 1600, 1.6, 0.08, 0, "bandpass", 650);
+        this.tone(460, 0.045, "triangle", 0.08, 0.038, 340);
+        vibrate(12);
+      },
+      voucher() {
+        // Heavy VIP golden stamp + fanfare chord
+        this.tone(135, 0.11, "sine", 0.2, 0, 58);
+        this.noise(0.04, 700, 1.0, 0.12);
+        [440, 554.37, 659.25, 880].forEach((f, i) => this.tone(f, 0.26, "triangle", 0.085, 0.05 + i * 0.035));
+        vibrate(28);
+      },
+
+      // --- 5. Progression & Game State Fanfares ---
+      newRun() {
+        for (let i = 0; i < 4; i++) this.noise(0.018, 2200 + i * 250, 2.2, 0.075, i * 0.032);
+        [293.66, 440, 554.37, 659.25].forEach((f, i) => this.tone(f, 0.24, "triangle", 0.08, 0.12 + i * 0.04));
+        vibrate(22);
+      },
+      blindSelect() {
+        this.tone(150, 0.13, "sine", 0.18, 0, 74);
+        [293.66, 440, 587.33].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.085, 0.03 + i * 0.045));
+        vibrate(20);
+      },
+      bossEnter() {
+        this.tone(110, 0.42, "sawtooth", 0.09, 0, 98);
+        this.tone(116.54, 0.42, "triangle", 0.09, 0.02, 103.8);
+        this.tone(220, 0.5, "sine", 0.11, 0.1);
+        vibrate(40);
+      },
+      blindSkip() {
+        this.noise(0.11, 520, 1.4, 0.095, 0, "bandpass", 2200);
+        this.tone(784, 0.09, "sine", 0.09, 0.05);
+        this.tone(1174.7, 0.16, "sine", 0.095, 0.11);
+        vibrate(16);
+      },
+      nextRound() {
+        this.noise(0.13, 1400, 1.2, 0.085, 0, "bandpass", 360);
+        this.tone(392, 0.09, "triangle", 0.08, 0.03);
+        this.tone(523.25, 0.15, "sine", 0.085, 0.09);
+        vibrate(14);
+      },
+      blindWin() {
+        [587.33, 739.99, 880, 1108.73, 1318.51].forEach((n, i) =>
+          this.tone(n, 0.24, "triangle", 0.09, i * 0.068)
+        );
+        vibrate(32);
+      },
+      gameOver() {
+        [440, 415.3, 392, 349.23, 293.66].forEach((n, i) =>
+          this.tone(n, 0.28, "triangle", 0.095, i * 0.125, n * 0.96)
+        );
+        vibrate(55);
+      },
+
+      // Compatibility shims
+      click() { this.uiBtn(); },
+      lock(locked) { if (locked) this.dieLock(); else this.dieUnlock(); },
+      win() { this.blindWin(); },
+      lose() { this.gameOver(); }
+    };
+
+    // Auto-start soundtrack in Android WebView & unlock cleanly on first gesture in browsers
+    const _unlockAudio = () => { AudioCore.ensure(); Music.syncMix(); };
+    window.addEventListener("pointerdown", _unlockAudio, { passive: true });
+    window.addEventListener("keydown", _unlockAudio, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!AudioCore.ctx) return;
+      if (document.hidden) AudioCore.ctx.suspend().catch(() => {});
+      else { AudioCore.ctx.resume().catch(() => {}); Music.syncMix(); }
+    });
+    setTimeout(() => { try { AudioCore.ensure(); } catch (_) {} }, 120);
+
+    // =========================================================================
+    // 2. HANDCRAFTED PIXEL-ART SPRITES
+    // =========================================================================
+    function makeSprite(rows, pal, scale = 3) {
+      const h = rows.length, w = rows[0].length, c = document.createElement("canvas");
+      c.width = w * scale; c.height = h * scale;
+      const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const ch = rows[y][x];
+        if (ch !== "." && pal[ch]) { ctx.fillStyle = pal[ch]; ctx.fillRect(x*scale, y*scale, scale, scale); }
+      }
+      return c;
+    }
+
+    const FACE_GRIDS = {
+      A: { pal:{R:"#d92626",D:"#7d1111",W:"#fff8e7",G:"#f5c33b"}, grid:[
+        ".......R........","......RRR.......",".....RRRRR......","....RRRWWRR.....",
+        "...RRRWWWRRR....","..RRRWWRWWRRR...",".RRRRWWRWWRRRR..",".RRRRWWWWWRRRR..",
+        ".RRRRWWRWWRRRR..","..RRRRRRRRRRR...","...RRRDRDRRR....","......DRD.......",
+        ".....DDRDD......","....DDDDDDD.....","....GGGGGGG.....","................"
+      ]},
+      K: { pal:{G:"#f5c33b",O:"#a66308",R:"#d92626",K:"#542a08"}, grid:[
+        ".......G........","..G...GGG...G...","..GG..GGG..GG...","..GGGGGGGGGGG...",
+        "..GGRGGRGGRGG...","...OOOOOOOOO....","................","....KK...KK.....",
+        "....KK..KK......","....KK.KK.......","....KKKK........","....KK.KK.......",
+        "....KK..KK......","....KK...KK.....","....KK...KK.....","................"
+      ]},
+      Q: { pal:{P:"#c2185b",D:"#6b0b34",G:"#f5c33b"}, grid:[
+        ".......G........","...G..PPP..G....","...PP.PPP.PP....","...PPPPPPPPP....",
+        "....DDDDDDD.....","................",".....DDDDD......","....DD...DD.....",
+        "....DD...DD.....","....DD...DD.....","....DD.D.DD.....","....DD..DDD.....",
+        ".....DDDDD......",".........DD.....","................","................"
+      ]},
+      J: { pal:{B:"#1d63eb",L:"#60a5fa",D:"#14357a"}, grid:[
+        ".......B........","......BLB.......",".....BLLLB......","......BBB.......",
+        ".......B........","................",".....DDDDDD.....","........DD......",
+        "........DD......","........DD......","....DD..DD......","....DD..DD......",
+        ".....DDDD.......","................","................","................"
+      ]},
+      "10": { pal:{R:"#dc2626",L:"#ff7a7a",D:"#991b1b"}, grid:[
+        ".......R........","......RLR.......",".....RLLLR......","......RRR.......",
+        ".......R........","................","...DD...DDDD....","..DDD..DD..DD...",
+        "...DD..DD..DD...","...DD..DD..DD...","...DD..DD..DD...","...DD..DD..DD...",
+        "..DDDD..DDDD....","................","................","................"
+      ]},
+      "9": { pal:{B:"#1b1f24",G:"#475569"}, grid:[
+        "......BBB.......","......BGB.......","....BB.B.BB.....","....BBBBBBB.....",
+        "......BBB.......",".......B........",".....BBBBB......","....BB...BB.....",
+        "....BB...BB.....",".....BBBBBB.....",".........BB.....","....BB...BB.....",
+        ".....BBBBB......","................","................","................"
+      ]}
+    };
+    const FACE_SPRITES = {};
+    const FACE_SPRITES_2X = {};
+    for (const [k, v] of Object.entries(FACE_GRIDS)) {
+      FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 3);
+      FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 2);
+    }
+
+    const CUP_SPRITE = makeSprite([
+      "....GGGGGGGGGG....","..GGKKKKKKKKKKGG..",".GKKKKKKKKKKKKKKG.","..GGGGGGGGGGGGGG..",
+      "..LLBBBBBBBBBBDD..","..LLBBBBBBBBBBDD..","..GGGGGGGGGGGGGG..","...LLBBBBBBBBDD...",
+      "...LLBBBGGBBBDD...","...LLBBGGGGGBDD...","...LLBBBGGBBBDD...","...LLBBBBBBBBDD...",
+      "...GGGGGGGGGGGG...","....LLBBBBBBDD....","....LLBBBBBBDD....","....LLBBBBBBDD....",
+      ".....GGGGGGGG.....","......DDDDDD......"
+    ], { G:"#f5c33b", K:"#140b06", L:"#9e5427", B:"#6b3314", D:"#3b1b0a" }, 3);
+
+    (function drawMenuAce() {
+      const c = document.getElementById("menu-logo-ace"), ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(FACE_SPRITES["A"], 3, 3, 48, 48);
+    })();
+
+    const PIXEL_ICONS = {
+      hat:    ["....KKKK....","....KKKK....","....RRRR....",".KKKKKKKKKK.","..WWKKKKWW..","..WKKWWKKW..","..WWWWWWWW..","...WWKKWW...","....WWWW....","...BBBBBB..."],
+      spade:  [".....RR.....","....RRRR....","...RRRRRR...","..RRRRRRRR..",".RRRRWWWRRR.",".RRRRRRRRRR.","..RRR..RRR..",".....RR.....","....RRRR....","...GGGGGG..."],
+      crown:  [".....GG.....",".G...GG...G.",".GG..GG..GG.",".GGGGGGGGGG.",".GGRGGRGGRG.","..OOOOOOOO..","..OOOOOOOO..","............","............","............"],
+      diamond:[".....RR.....","....RRRR....","...RRLLRR...","..RRLLLLRR..",".RRLLLLLLRR.","..RRLLLLRR..","...RRLLRR...","....RRRR....",".....RR.....","............"],
+      club:   ["....KKKK....","....KGGK....","..KK.KK.KK..",".KKKKKKK.KK.",".KKKKKKKKKK.","..KK.KK.KK..",".....KK.....","....KKKK....","...KKKKKK...","............"],
+      fire:   [".....YY.....","....RYYR....","...RRYYRR...","..RRRYYRRR..","..RRYYYYRR..",".RRRYYYYRRR.",".RRYYWWYYRR.","..RYYWWYYR..","...RRRRRR...","............"],
+      gold:   ["...GGGGGG...","..GGYYYYGG..",".GGYYWWYYGG.",".GGYGGGGYGG.",".GGYGGGGYGG.",".GGYYWWYYGG.","..GGYYYYGG..","...GGGGGG...","............","............"],
+      glass:  [".....LL.....","....LWWL....","...LWWWWL...","..LLWWLLLL..",".LLLWWLLLLL.","..LLLLLLLL..","...LLLLLL...","....LLLL....",".....LL.....","............"],
+      skull:  ["...WWWWWW...","..WWWWWWWW..",".WWKKWWKKWW.",".WWKKWWKKWW.",".WWWWKKWWWW.","..WWWWWWWW..","...WKWKWK...","...WKWKWK...","....WWWW....","............"],
+      mirror: ["..GGGGGGGG..",".GLLLLLLLLG.",".GLWWLLLLLG.",".GLLWWLLLLG.",".GLLLWWLLLG.",".GLLLLLLLLG.",".GLLLLLLLLG.","..GGGGGGGG..","....GGGG....","...GGGGGG..."],
+      mezcal: ["....BBBB....","....BBBB....",".....BB.....","...GGGGGG...","..GGLLLLGG..","..GGLLLLGG..","..GGRRRRGG..","..GGRRRRGG..","..GGGGGGGG..","............"],
+      star:   [".....GG.....","....GGGG....",".GGGGGGGGGG.","..GGGGGGGG..","...GGGGGG...","..GGG..GGG..",".GG......GG.","............","............","............"],
+      shield: ["..SSSSSSSS..",".SSWWWWWWSS.",".SSWWBBWWSS.",".SSWBBBBWSS.",".SSWWBBWWSS.","..SSWWWWSS..","...SSWWSS...","....SSSS....",".....SS.....","............"],
+      dice:   ["..WWWWWWWW..",".WKKWWWWKKW.",".WKKWWWWKKW.",".WWWWKKWWWW.",".WWWWKKWWWW.",".WKKWWWWKKW.",".WKKWWWWKKW.","..WWWWWWWW..","...BBBBBB...","............"]
+    };
+    const ICON_PAL = { K:"#1b1f24", R:"#fe5f55", W:"#fff8e7", G:"#f5c33b", O:"#b5650d", B:"#009dff", L:"#8be0ff", Y:"#ffe259", S:"#94a3b8" };
+    const ICON_URLS = {};
+    for (const k of Object.keys(PIXEL_ICONS)) ICON_URLS[k] = makeSprite(PIXEL_ICONS[k], ICON_PAL, 3).toDataURL();
+
+    // =========================================================================
+    // 3. DATA DEFINITIONS
+    // =========================================================================
+    const DECKS = [
+      { id:"rojo",   name:"Cubilete Rojo",   bg:"#c9322b", icon:"dice",   desc:"Clásico: 4 Manos, 3 Tiros y $4 iniciales." },
+      { id:"azul",   name:"Cubilete Azul",   bg:"#007acc", icon:"shield", desc:"+1 Mano por Ciega (5 Manos, 2 Tiros)." },
+      { id:"dorado", name:"Cubilete Dorado", bg:"#c48914", icon:"gold",   desc:"Empiezas con $10 y el Dado #1 de Oro (+$3)." },
+      { id:"vidrio", name:"Cubilete Vidrio", bg:"#2980b9", icon:"glass",  desc:"1 Dado de Vidrio (×2M) y el Amuleto La Catrina." }
+    ];
+
+    const FACES = [
+      { id:"9",  label:"9",  name:"Negra (9)", rank:1, chips:9,  color:"#1e242b" },
+      { id:"10", label:"10", name:"Roja (10)", rank:2, chips:10, color:"#dc2626" },
+      { id:"J",  label:"J",  name:"Joto (J)",  rank:3, chips:11, color:"#1d63eb" },
+      { id:"Q",  label:"Q",  name:"Reina (Q)", rank:4, chips:12, color:"#c2185b" },
+      { id:"K",  label:"K",  name:"Rey (K)",   rank:5, chips:13, color:"#b45309" },
+      { id:"A",  label:"A",  name:"As (A)",    rank:6, chips:15, color:"#d92626" }
+    ];
+    const FACE_MAP = Object.fromEntries(FACES.map(f => [f.id, f]));
+    const STANDARD_FACES = ["9","10","J","Q","K","A"];
+
+    const MATERIALS = {
+      hueso:    { id:"hueso",    name:"Hueso",    badge:"",       top:"#faf4e3", side:"#d6c8a8", edge:"#8c7d60", desc:"Dado estándar." },
+      fuego:    { id:"fuego",    name:"Fuego",    badge:"+6M",    top:"#ffd9bc", side:"#eb7a44", edge:"#913211", desc:"+6 Multi al puntuar." },
+      marfil:   { id:"marfil",   name:"Marfil",   badge:"+40F",   top:"#edf5ff", side:"#8cb7f5", edge:"#355da3", desc:"+40 Fichas al puntuar." },
+      vidrio:   { id:"vidrio",   name:"Vidrio",   badge:"×2M",    top:"#d9f4ff", side:"#7fd4f7", edge:"#2980b9", desc:"×2 Multi al puntuar (1/4 se rompe)." },
+      oro:      { id:"oro",      name:"Oro",      badge:"+$3",    top:"#fef08a", side:"#eab308", edge:"#854d0e", desc:"+$3 al puntuar." },
+      acero:    { id:"acero",    name:"Acero",    badge:"×1.5M",  top:"#e2e8f0", side:"#94a3b8", edge:"#475569", desc:"×1.5 Multi siempre en mesa." },
+      suertudo: { id:"suertudo", name:"Suertudo", badge:"SUERTE", top:"#bbf7d0", side:"#34d399", edge:"#047857", desc:"1/3 +20M, 1/5 +$8." }
+    };
+
+    const HAND_TYPES = [
+      { id:"quintilla",     name:"Quintilla",     baseChips:100, baseMult:10, upChips:55, upMult:5, drink:"Sotol Imperial",   desc:"5 iguales" },
+      { id:"poker",         name:"Póker",         baseChips:65,  baseMult:6,  upChips:35, upMult:3, drink:"Bacanora Añejo",   desc:"4 iguales" },
+      { id:"full",          name:"Full",          baseChips:50,  baseMult:4,  upChips:30, upMult:2, drink:"Mezcal Tobalá",    desc:"Tercia + Par" },
+      { id:"corrida",       name:"Corrida",       baseChips:45,  baseMult:4,  upChips:25, upMult:3, drink:"Tequila Reposado", desc:"5 seguidas" },
+      { id:"corrida_chica", name:"Corrida Chica", baseChips:35,  baseMult:3,  upChips:20, upMult:2, drink:"Raicilla Sierra",  desc:"4 seguidas" },
+      { id:"tercia",        name:"Tercia",        baseChips:30,  baseMult:3,  upChips:20, upMult:2, drink:"Pulque Curado",    desc:"3 iguales" },
+      { id:"doble_par",     name:"Doble Par",     baseChips:20,  baseMult:2,  upChips:15, upMult:1, drink:"Charanda",         desc:"2 pares" },
+      { id:"par",           name:"Par",           baseChips:10,  baseMult:2,  upChips:15, upMult:1, drink:"Tepache Fresco",   desc:"2 iguales" },
+      { id:"alta",          name:"Pachuca",       baseChips:5,   baseMult:1,  upChips:10, upMult:1, drink:"Horchata",         desc:"Dado mayor" }
+    ];
+    const HAND_MAP = Object.fromEntries(HAND_TYPES.map(h => [h.id, h]));
+
+    const ANTE_BASE_SCORES = [0, 500, 1600, 4800, 14000, 40000, 115000, 320000, 900000];
+
+    const BOSS_BLINDS = [
+      { id:"el_muro",       name:"El Muro",       mult:3.0,  desc:"Objetivo colosal (×3.0)." },
+      { id:"sin_ases",      name:"La Ley Seca",   mult:2.25, desc:"Los Ases quedan anulados." },
+      { id:"cubilete_roto", name:"Cubilete Roto", mult:2.25, desc:"Solo 1 Re-tiro en esta Ciega." },
+      { id:"impuesto",      name:"Mordida",       mult:2.25, desc:"Pierdes $1 por cada Re-tiro." },
+      { id:"sin_repetir",   name:"Mesa Exigente", mult:2.25, desc:"Sin repetir tipo de jugada." },
+      { id:"dado_maldito",  name:"Dado de Plomo", mult:2.25, desc:"Dado #1 bloqueado siempre." },
+      { id:"mano_fria",     name:"Mano Fría",     mult:2.25, desc:"Multi base a la mitad." },
+      { id:"apuesta_alta",  name:"Todo o Nada",   mult:2.4,  desc:"-1 Mano, +$4 extra al vencer." }
+    ];
+
+    const SKIP_TAGS = [
+      { id:"tag_money",  name:"Bolsillo Lleno", desc:"+$12 al instante.", icon:"gold" },
+      { id:"tag_rare",   name:"Amuleto Raro",   desc:"1 Amuleto Raro gratis.", icon:"star" },
+      { id:"tag_level",  name:"Brindis Doble",  desc:"+2 niveles al azar.", icon:"mezcal" },
+      { id:"tag_glass",  name:"Toque Vidrio",   desc:"1 dado → Vidrio (×2M).", icon:"glass" },
+      { id:"tag_loaded", name:"Mano Cargada",   desc:"Carga 2 dados con As.", icon:"spade" }
+    ];
+
+    const VOUCHERS = [
+      { id:"v_reroll",   name:"Cubilete Cuero",   cost:9,  desc:"+2 Tiros por Ciega." },
+      { id:"v_hand",     name:"Mano de Acero",    cost:10, desc:"+1 Mano por Ciega." },
+      { id:"v_slot",     name:"Mesa VIP",         cost:10, desc:"+1 ranura de Amuleto." },
+      { id:"v_interest", name:"Banco Cantina",    cost:9,  desc:"Interés máx sube a $10." },
+      { id:"v_shop",     name:"Trato Compadre",   cost:8,  desc:"Mezcales y Lotería -$1." },
+      { id:"v_consum",   name:"Bolsa Terciopelo", cost:8,  desc:"+1 ranura de Lotería." }
+    ];
+
+    const LOTERIA_CARDS = [
+      { id:"lot_sol",      name:"El Sol",      cost:4, icon:"gold",   needsDie:true,  desc:"Dado → Oro (+$3)." },
+      { id:"lot_diablo",   name:"El Diablito", cost:4, icon:"fire",   needsDie:true,  desc:"Dado → Fuego (+6M)." },
+      { id:"lot_dama",     name:"La Dama",     cost:5, icon:"glass",  needsDie:true,  desc:"Dado → Vidrio (×2M)." },
+      { id:"lot_valiente", name:"El Valiente", cost:5, icon:"shield", needsDie:true,  desc:"Dado → Acero (×1.5M)." },
+      { id:"lot_estrella", name:"La Estrella", cost:4, icon:"star",   needsDie:true,  desc:"Dado → Marfil (+40F)." },
+      { id:"lot_mundo",    name:"El Mundo",    cost:4, icon:"club",   needsDie:true,  desc:"Dado → Suertudo." },
+      { id:"lot_corona",   name:"La Corona",   cost:5, icon:"crown",  needsDie:true,  desc:"Cara baja → As." },
+      { id:"lot_alacran",  name:"El Alacrán",  cost:5, icon:"spade",  needsDie:true,  desc:"2 caras bajas → alta." },
+      { id:"lot_mano",     name:"La Mano",     cost:4, icon:"gold",   needsDie:false, desc:"Duplica $ (máx +$18)." },
+      { id:"lot_muerte",   name:"La Muerte",   cost:5, icon:"skull",  needsDie:false, desc:"+1 Nv a 2 jugadas top." }
+    ];
+
+    const AMULETO_DEFS = [
+      { id:"cantinero",     name:"El Cantinero",   rarity:"comun",      cost:4, icon:"hat",     desc:"+5 Multi siempre." },
+      { id:"as_oros",       name:"As de Oros",     rarity:"comun",      cost:5, icon:"spade",   desc:"Cada As: +30F y +4M." },
+      { id:"la_corona",     name:"Sangre Real",    rarity:"comun",      cost:5, icon:"crown",   desc:"Cada K o Q: +5 Multi." },
+      { id:"diez_rojo",     name:"Diez de Fuego",  rarity:"comun",      cost:4, icon:"diamond", desc:"Cada 10: +25F y +4M." },
+      { id:"negra_suerte",  name:"La Negra",       rarity:"comun",      cost:4, icon:"club",    desc:"Cada 9: +45F y +3M." },
+      { id:"par_reyes",     name:"Par Compadre",   rarity:"comun",      cost:4, icon:"dice",    desc:"+12 Multi si hay Par." },
+      { id:"trio_norteno",  name:"Trío Norteño",   rarity:"comun",      cost:5, icon:"dice",    desc:"+18 Multi si hay Tercia." },
+      { id:"salpicon",      name:"Salpicón",       rarity:"comun",      cost:5, icon:"star",    desc:"Todos los 5 dados puntúan." },
+      { id:"mano_firme",    name:"Mano Firme",     rarity:"comun",      cost:5, icon:"shield",  desc:"+3M por Tiro restante." },
+      { id:"plomo_alto",    name:"Casta Alta",     rarity:"comun",      cost:5, icon:"crown",   desc:"+90F si todos son J,Q,K,A." },
+      { id:"principiante",  name:"Suerte Novata",  rarity:"comun",      cost:4, icon:"club",    desc:"+75F si jugada es Nv.1." },
+      { id:"bola_fuego",    name:"Bola de Nieve",  rarity:"poco_comun", cost:6, icon:"fire",    desc:"+15F perm. por mano." },
+      { id:"acumulador",    name:"El Terco",       rarity:"poco_comun", cost:6, icon:"dice",    desc:"+2M perm. por Re-tiro." },
+      { id:"alcancia",      name:"Alcancía",       rarity:"poco_comun", cost:6, icon:"gold",    desc:"+2 Multi por cada $5." },
+      { id:"midas",         name:"Compadre Rico",  rarity:"poco_comun", cost:6, icon:"gold",    desc:"+$4 extra al vencer Ciega." },
+      { id:"escalera",      name:"Escalera Cielo", rarity:"poco_comun", cost:6, icon:"star",    desc:"+60F y +24M en Corrida." },
+      { id:"cubilete_carg", name:"Tiro Limpio",    rarity:"poco_comun", cost:6, icon:"shield",  desc:"×2.2M sin usar Re-tiros." },
+      { id:"ultimo_aliento",name:"Último Aliento", rarity:"poco_comun", cost:7, icon:"fire",    desc:"×2.5M en tu última Mano." },
+      { id:"full_cantina",  name:"Casa Llena",     rarity:"poco_comun", cost:7, icon:"hat",     desc:"×2.5 Multi si juegas Full." },
+      { id:"loteria_x3",    name:"La Lotería",     rarity:"poco_comun", cost:6, icon:"star",    desc:"1 en 3 de dar ×3 Multi." },
+      { id:"mezcalero",     name:"El Mezcalero",   rarity:"raro",       cost:8, icon:"mezcal",  desc:"×0.25M por Mezcal bebido." },
+      { id:"poker_ases",    name:"Póker Reyes",    rarity:"raro",       cost:8, icon:"crown",   desc:"×3.5M en Póker/Quintilla." },
+      { id:"eco",           name:"Eco Cubilete",   rarity:"raro",       cost:8, icon:"dice",    desc:"Re-activa el 1er dado." },
+      { id:"doble_fondo",   name:"Doble Fondo",    rarity:"raro",       cost:9, icon:"glass",   desc:"Re-activa dados mejorados." },
+      { id:"la_catrina",    name:"La Catrina",     rarity:"raro",       cost:8, icon:"skull",   desc:"×1.5M; +×0.5 por Vidrio roto." },
+      { id:"vacio",         name:"El Solitario",   rarity:"raro",       cost:8, icon:"hat",     desc:"×1.5M por ranura vacía." },
+      { id:"as_manga",      name:"As en Manga",    rarity:"legendario", cost:11,icon:"spade",   desc:"Los Ases son COMODINES." },
+      { id:"el_espejo",     name:"El Espejo",      rarity:"legendario", cost:11,icon:"mirror",  desc:"Copia el Amuleto derecho." }
+    ];
+    const AMULETO_MAP = Object.fromEntries(AMULETO_DEFS.map(a => [a.id, a]));
+
+    // =========================================================================
+    // 4. STATE & ROUTER
+    // =========================================================================
+    let screenMode = "menu";
+    let state = null;
+    let isAnimating = false;
+    let flamesHot = false;
+    let selectedJokerUid = null;
+    let selectedDeckIdx = 0;
+    let pendingPickCb = null;
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    function createInitialState(deckId = "rojo") {
+      const dice = [];
+      for (let i = 0; i < 5; i++) dice.push({ idx:i, faces:[...STANDARD_FACES], currentFace:"A", material:"hueso", locked:false });
+      const handLevels = {}, handPlayed = {};
+      HAND_TYPES.forEach(h => { handLevels[h.id] = 1; handPlayed[h.id] = 0; });
+
+      const s = {
+        deckId, phase:"blind_select", ante:1, blindIdx:0, roundNumber:1, endless:false,
+        money:4, baseHands:4, baseRerolls:3, maxAmuletos:5, maxConsumables:2,
+        interestCap:5, shopDiscount:0, handsLeft:4, rerollsLeft:3, rerollsUsedThisHand:0,
+        currentScore:0, targetScore:500, blindPlayedHands:[],
+        dice, amuletos:[], consumables:[], vouchers:[],
+        anteBoss:null, anteVoucher:null, anteTags:[null, null],
+        shopItems:[], shopDrinks:[], shopLoteria:[], shopRerollCost:5,
+        cashOutInfo:null, mezcalesDrunk:0, glassBroken:0, handLevels, handPlayed,
+        stats:{ bestHandScore:0, bestHandName:"—", handsScored:0, blindsBeaten:0 }
+      };
+      if (deckId === "azul") { s.baseHands = 5; s.handsLeft = 5; s.baseRerolls = 2; s.rerollsLeft = 2; }
+      else if (deckId === "dorado") { s.money = 10; s.dice[0].material = "oro"; }
+      else if (deckId === "vidrio") {
+        s.dice[0].material = "vidrio";
+        s.amuletos.push({ uid:uid(), id:"la_catrina", edition:null, buyPrice:8, sellPrice:4, bonusChips:0, bonusMult:0 });
+      }
+      setupAnte(s);
+      return s;
+    }
+
+    function saveRun() { if (state) try { localStorage.setItem("cubiletro_save_v4", JSON.stringify(state)); } catch (_) {} }
+    function loadRun() {
+      try {
+        const p = JSON.parse(localStorage.getItem("cubiletro_save_v4") || "null");
+        if (p && p.dice && p.dice.length === 5 && p.handLevels && p.phase !== "gameover") return p;
+      } catch (_) {}
+      return null;
+    }
+    function clearRun() { try { localStorage.removeItem("cubiletro_save_v4"); } catch (_) {} }
+
+    function showMenu() {
+      screenMode = "menu"; flamesHot = false; selectedJokerUid = null;
+      document.getElementById("menu-screen").classList.remove("hidden");
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("menu-best-top").textContent = `RÉCORD: ${Settings.bestHand.toLocaleString("es-MX")}`;
+      document.getElementById("menu-profile-best").textContent = Settings.bestHand.toLocaleString("es-MX");
+      MenuDice.resize();
+      Music.syncMix();
+    }
+
+    function showGame() {
+      screenMode = "game"; selectedJokerUid = null;
+      document.getElementById("menu-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      render();
+      Music.syncMix();
+    }
+
+    function setupAnte(s) {
+      const prev = s.anteBoss ? s.anteBoss.id : null;
+      const pool = BOSS_BLINDS.filter(b => b.id !== prev);
+      s.anteBoss = pool[Math.floor(Math.random() * pool.length)];
+      const av = VOUCHERS.filter(v => !s.vouchers.includes(v.id));
+      s.anteVoucher = av.length ? av[Math.floor(Math.random() * av.length)] : null;
+      const tp = [...SKIP_TAGS].sort(() => Math.random() - 0.5);
+      s.anteTags = [tp[0], tp[1]];
+      s.blindIdx = 0;
+    }
+
+    function getBlindTarget(ante, blindIdx, boss) {
+      const base = ante <= 8 ? ANTE_BASE_SCORES[ante] : Math.round(ANTE_BASE_SCORES[8] * Math.pow(3.2, ante - 8));
+      if (blindIdx === 0) return base;
+      if (blindIdx === 1) return Math.round(base * 1.5);
+      return Math.round(base * (boss ? boss.mult : 2.25));
+    }
+
+    function getBlindMeta(s = state) {
+      if (s.blindIdx === 0) return { name:"Ciega Chica", reward:3, boss:null, cls:"bh-small", coinBg:"#009dff", coinTxt:"I" };
+      if (s.blindIdx === 1) return { name:"Ciega Grande", reward:4, boss:null, cls:"bh-big", coinBg:"#f59c24", coinTxt:"II" };
+      return { name:s.anteBoss.name, reward:s.anteBoss.id==="apuesta_alta"?9:5, boss:s.anteBoss, cls:"bh-boss", coinBg:"#fe5f55", coinTxt:"★" };
+    }
+
+    function isBossActive(id) { return state && state.phase === "playing" && state.blindIdx === 2 && state.anteBoss && state.anteBoss.id === id; }
+    function hasAmuleto(id) { return state && state.amuletos.some(a => a.id === id); }
+    function resolveEffectiveAmuletoId(idx) {
+      const am = state.amuletos[idx]; if (!am) return null;
+      if (am.id === "el_espejo") { const r = state.amuletos[idx + 1]; return (!r || r.id === "el_espejo") ? null : r.id; }
+      return am.id;
+    }
+    function countEffectiveAmuletos(tid) {
+      let c = 0; for (let i = 0; i < state.amuletos.length; i++) if (resolveEffectiveAmuletoId(i) === tid) c++;
+      return c;
+    }
+
+    // =========================================================================
+    // 5. BALATRO SWIRLING VORTEX SHADER, PIXEL FLAMES & 3D CUBE RENDERER
+    // =========================================================================
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const BG_W = 160, BG_H = 90;
+    bgCanvas.width = BG_W; bgCanvas.height = BG_H;
+    const bgImg = bgCtx.createImageData(BG_W, BG_H);
+    let bgTime = 0;
+
+    function getBgPalette() {
+      if (screenMode === "menu") {
+        // Authentic Balatro Title Screen Crimson + Deep Cobalt + Charcoal Vortex!
+        return [[22, 34, 48], [198, 52, 48], [26, 108, 168]];
+      }
+      if (state && state.phase === "shop") {
+        return [[26, 30, 38], [110, 42, 38], [186, 108, 34]];
+      }
+      if (state && state.phase === "playing" && state.blindIdx === 2) {
+        return [[34, 14, 18], [138, 28, 34], [208, 66, 52]];
+      }
+      // Bright Authentic Balatro Casino Green Felt Vortex!
+      return [[22, 74, 50], [38, 122, 82], [58, 148, 102]];
+    }
+
+    function renderSwirl() {
+      const pal = getBgPalette(), data = bgImg.data, t = bgTime * 0.5;
+      let idx = 0;
+      for (let y = 0; y < BG_H; y++) {
+        const ny = (y / BG_H - 0.5) * 2.1;
+        for (let x = 0; x < BG_W; x++) {
+          const nx = (x / BG_W - 0.5) * 3.4;
+          const dist = Math.sqrt(nx*nx + ny*ny);
+          const ang = Math.atan2(ny, nx) + dist * 2.5 - t * 0.7;
+          const ux = Math.cos(ang)*dist, uy = Math.sin(ang)*dist;
+          const wave = Math.sin(ux*3.0 + t) + Math.cos(uy*3.2 - t*0.8) + Math.sin((ux+uy)*2.4 + dist*1.9 - t*0.5);
+          const c = wave < -0.5 ? pal[0] : wave < 1.05 ? pal[1] : pal[2];
+          const mul = Math.max(0.46, 1.0 - dist * 0.24) * (((x+y)&1) ? 1.0 : 0.96);
+          data[idx++] = (c[0]*mul)|0; data[idx++] = (c[1]*mul)|0; data[idx++] = (c[2]*mul)|0; data[idx++] = 255;
+        }
+      }
+      bgCtx.putImageData(bgImg, 0, 0);
+    }
+
+    const flameCanvas = document.getElementById("flame-canvas");
+    const flameCtx = flameCanvas.getContext("2d");
+    function renderFlames(t) {
+      if (!flamesHot || screenMode !== "game") { flameCanvas.classList.remove("hot"); return; }
+      flameCanvas.classList.add("hot");
+      const w = flameCanvas.width, h = flameCanvas.height;
+      flameCtx.clearRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 4) {
+        const fh = 24 + Math.sin(x*0.14 + t*9)*8 + Math.cos(x*0.23 - t*12)*6;
+        flameCtx.fillStyle = "#fe5f55"; flameCtx.fillRect(x, h - fh, 4, fh);
+        flameCtx.fillStyle = "#f5c33b"; flameCtx.fillRect(x, h - fh*0.62, 4, fh*0.62);
+        flameCtx.fillStyle = "#fff5cc"; flameCtx.fillRect(x, h - fh*0.28, 4, fh*0.28);
+      }
+    }
+
+    function getCubeSixFaces(die) {
+      const f = die.currentFace;
+      const rest = [...die.faces];
+      const idx = rest.indexOf(f);
+      if (idx >= 0) rest.splice(idx, 1);
+      while (rest.length < 5) rest.push("9");
+      return [f, rest[0], rest[1], rest[2], rest[3], rest[4]];
+    }
+
+    const _rgbCache = {};
+    function hexToRgb(hex) {
+      if (_rgbCache[hex]) return _rgbCache[hex];
+      const n = parseInt(hex.slice(1), 16);
+      return (_rgbCache[hex] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]);
+    }
+    function lerpColor(hexA, hexB, t) {
+      const a = hexToRgb(hexA), b = hexToRgb(hexB);
+      const r = (a[0] + (b[0] - a[0]) * t) | 0;
+      const g = (a[1] + (b[1] - a[1]) * t) | 0;
+      const bl = (a[2] + (b[2] - a[2]) * t) | 0;
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function convexHull2D(pts) {
+      const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+      const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const lo = [], hi = [];
+      for (const pt of p) {
+        while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], pt) <= 0) lo.pop();
+        lo.push(pt);
+      }
+      for (let i = p.length - 1; i >= 0; i--) {
+        const pt = p[i];
+        while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], pt) <= 0) hi.pop();
+        hi.push(pt);
+      }
+      lo.pop(); hi.pop();
+      return lo.concat(hi);
+    }
+
+    function traceRoundedPoly(ctx, pts, cornerR) {
+      const n = pts.length;
+      if (n < 3) return;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i - 1 + n) % n], curr = pts[i], next = pts[(i + 1) % n];
+        const dx1 = prev.x - curr.x, dy1 = prev.y - curr.y, d1 = Math.hypot(dx1, dy1) || 1;
+        const dx2 = next.x - curr.x, dy2 = next.y - curr.y, d2 = Math.hypot(dx2, dy2) || 1;
+        const r1 = Math.min(d1 * 0.44, cornerR), r2 = Math.min(d2 * 0.44, cornerR);
+        const sx = curr.x + (dx1 / d1) * r1, sy = curr.y + (dy1 / d1) * r1;
+        const ex = curr.x + (dx2 / d2) * r2, ey = curr.y + (dy2 / d2) * r2;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        ctx.quadraticCurveTo(curr.x, curr.y, ex, ey);
+      }
+      ctx.closePath();
+    }
+
+    // Crisp, Rounded, Flicker-Free Multi-Face 3D Die Cube (6 distinct physical faces + smooth Lambert lighting!)
+    function drawCube3D(ctx, cx, cy, halfSize, rx, ry, rz, mat, sixFaces) {
+      const verts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+      const cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry), cZ = Math.cos(rz), sZ = Math.sin(rz);
+      const proj = verts.map(([vx, vy, vz]) => {
+        const y1 = vy*cX - vz*sX, z1 = vy*sX + vz*cX;
+        const x2 = vx*cY + z1*sY, z2 = -vx*sY + z1*cY;
+        const x3 = x2*cZ - y1*sZ, y3 = x2*sZ + y1*cZ;
+        const p = 7.8 / (7.8 - z2 * 0.42);
+        return { x: cx + x3*halfSize*p, y: cy + y3*halfSize*p, nx: x3, ny: y3, z: z2 };
+      });
+      // Exact 6 unique faces: +Z (front), -Z (back), -X (left), +X (right), -Y (top), +Y (bottom)
+      const faces = [
+        { idx:[4,5,6,7], face: sixFaces[0] },
+        { idx:[1,0,3,2], face: sixFaces[1] },
+        { idx:[0,4,7,3], face: sixFaces[2] },
+        { idx:[5,1,2,6], face: sixFaces[3] },
+        { idx:[0,1,5,4], face: sixFaces[4] },
+        { idx:[7,6,2,3], face: sixFaces[5] }
+      ];
+      const vis = [];
+      for (const f of faces) {
+        const [p0,p1,p2,p3] = f.idx.map(i => proj[i]);
+        const cross = (p1.x-p0.x)*(p2.y-p0.y) - (p1.y-p0.y)*(p2.x-p0.x);
+        if (cross > 0) {
+          // For unit cube [-1,1]^3, the mean of a face's 4 rotated vertices is its exact outward unit normal!
+          const fnx = (p0.nx + p1.nx + p2.nx + p3.nx) * 0.25;
+          const fny = (p0.ny + p1.ny + p2.ny + p3.ny) * 0.25;
+          const fnz = (p0.z  + p1.z  + p2.z  + p3.z ) * 0.25;
+          vis.push({ pts:[p0,p1,p2,p3], avgZ:fnz, nx:fnx, ny:fny, nz:fnz, face:f.face });
+        }
+      }
+      vis.sort((a,b) => a.avgZ - b.avgZ);
+
+      // 1. Draw rounded 3D die shell (convex hull with generous rounded corners) and clip faces cleanly inside
+      const hull = convexHull2D(proj);
+      const hullR = halfSize * 0.50;
+      const faceR = halfSize * 0.36;
+      ctx.lineJoin = "round";
+
+      ctx.save();
+      traceRoundedPoly(ctx, hull, hullR);
+      ctx.fillStyle = lerpColor(mat.edge, mat.side, 0.40);
+      ctx.fill();
+      ctx.clip();
+
+      // 2. Draw each visible face as a slightly inset rounded cushion with smooth continuous Lambert lighting
+      for (const v of vis) {
+        const [p0,p1,p2,p3] = v.pts;
+        const fcx = (p0.x + p1.x + p2.x + p3.x) * 0.25;
+        const fcy = (p0.y + p1.y + p2.y + p3.y) * 0.25;
+        const inset = 0.93;
+        const fPts = v.pts.map(pt => ({ x: fcx + (pt.x - fcx) * inset, y: fcy + (pt.y - fcy) * inset }));
+
+        const ndotl = v.nx * -0.22 + v.ny * -0.35 + v.nz * 0.91;
+        const shadeT = Math.max(0, Math.min(1, (ndotl + 0.15) / 1.15));
+
+        traceRoundedPoly(ctx, fPts, faceR);
+        ctx.fillStyle = lerpColor(mat.side, mat.top, shadeT);
+        ctx.fill();
+        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = lerpColor(mat.edge, mat.side, 0.52);
+        ctx.stroke();
+
+        // Smooth alpha fade at grazing angles so face symbols never pop or shimmer
+        const sprAlpha = Math.max(0, Math.min(1, (v.nz - 0.16) / 0.28));
+        if (sprAlpha > 0.03) {
+          const spr = FACE_SPRITES[v.face];
+          const uVecX = ((p1.x - p0.x) + (p2.x - p3.x)) * 0.5;
+          const uVecY = ((p1.y - p0.y) + (p2.y - p3.y)) * 0.5;
+          const vVecX = ((p3.x - p0.x) + (p2.x - p1.x)) * 0.5;
+          const vVecY = ((p3.y - p0.y) + (p2.y - p1.y)) * 0.5;
+          const s = 0.70;
+          const ux = (uVecX * s) / spr.width, uy = (uVecY * s) / spr.width;
+          const vx = (vVecX * s) / spr.height, vy = (vVecY * s) / spr.height;
+          const ox = fcx - (uVecX * s + vVecX * s) * 0.5;
+          const oy = fcy - (uVecY * s + vVecY * s) * 0.5;
+          ctx.save();
+          ctx.globalAlpha *= sprAlpha;
+          ctx.imageSmoothingEnabled = true;
+          ctx.setTransform(ux, uy, vx, vy, ox, oy);
+          ctx.drawImage(spr, 0, 0);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // 3. Crisp rounded outer rim stroke on top
+      traceRoundedPoly(ctx, hull, hullR);
+      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = mat.edge;
+      ctx.stroke();
+    }
+
+    const MenuDice = {
+      canvas: document.getElementById("menu-bg-dice"), ctx: null, w: 480, h: 240,
+      // Real physical cubilete opposite pairs: A<->9, K<->10, Q<->J (all 6 unique per die!)
+      items: [
+        { fx:0.11, fy:0.28, faces:["K","10","A","9","Q","J"],  mat:"oro",    sx:0.52, sy:0.82, ph:0 },
+        { fx:0.89, fy:0.27, faces:["Q","J","K","10","A","9"],  mat:"vidrio", sx:-0.60,sy:0.55, ph:1.6 },
+        { fx:0.13, fy:0.72, faces:["A","9","Q","J","K","10"],  mat:"fuego",  sx:0.70, sy:-0.48,ph:3.1 },
+        { fx:0.87, fy:0.71, faces:["J","Q","10","K","9","A"],  mat:"marfil", sx:-0.48,sy:-0.72,ph:4.5 }
+      ],
+      resize() {
+        this.ctx = this.canvas.getContext("2d");
+        const sc = 0.5;
+        this.w = Math.max(1, Math.round(window.innerWidth * sc));
+        this.h = Math.max(1, Math.round(window.innerHeight * sc));
+        this.canvas.width = this.w; this.canvas.height = this.h;
+        this.ctx.imageSmoothingEnabled = false;
+      },
+      render(t) {
+        if (screenMode !== "menu" || !this.ctx) return;
+        this.ctx.clearRect(0, 0, this.w, this.h);
+        const half = Math.max(13, Math.min(20, Math.floor(Math.min(this.w, this.h) * 0.095)));
+        for (const it of this.items) {
+          const cx = this.w * it.fx, cy = this.h * it.fy + Math.sin(t*1.4 + it.ph) * 7;
+          this.ctx.save(); this.ctx.globalAlpha = 0.9;
+          drawCube3D(this.ctx, cx, cy, half, t*it.sx + it.ph, t*it.sy, Math.sin(t+it.ph)*0.35, MATERIALS[it.mat], it.faces);
+          this.ctx.restore();
+        }
+      }
+    };
+    MenuDice.resize();
+
+    // =========================================================================
+    // 6. HAND EVALUATION
+    // =========================================================================
+    function getHandBaseStats(handId) {
+      const def = HAND_MAP[handId], lvl = state.handLevels[handId] || 1;
+      const chips = def.baseChips + (lvl - 1) * def.upChips;
+      let mult = def.baseMult + (lvl - 1) * def.upMult;
+      if (isBossActive("mano_fria")) mult = Math.max(1, Math.floor(mult / 2));
+      return { chips, mult, lvl, def };
+    }
+
+    function evaluateHand(diceArr) {
+      const acesDebuffed = isBossActive("sin_ases"), wildAces = hasAmuleto("as_manga") && !acesDebuffed, splashAll = hasAmuleto("salpicon");
+      const wildIdxs = [], byRank = { 1:[],2:[],3:[],4:[],5:[],6:[] };
+      diceArr.forEach((d, i) => {
+        const r = FACE_MAP[d.currentFace].rank;
+        if (wildAces && d.currentFace === "A") wildIdxs.push(i); else byRank[r].push(i);
+      });
+      const w = wildIdxs.length;
+      const prio = (idx) => {
+        const m = diceArr[idx].material;
+        return (m==="vidrio"?50:m==="fuego"?40:m==="oro"?35:m==="marfil"?30:m==="suertudo"?25:m==="acero"?20:0) + FACE_MAP[diceArr[idx].currentFace].rank;
+      };
+      const groups = [];
+      for (let r = 6; r >= 1; r--) if (byRank[r].length) groups.push({ rank:r, idxs:[...byRank[r]].sort((a,b)=>prio(b)-prio(a)) });
+      groups.sort((a,b) => b.idxs.length - a.idxs.length || b.rank - a.rank);
+
+      let handId = "alta", scoringIdxs = [];
+      if (w === 5 || (groups.length && groups[0].idxs.length + w >= 5)) { handId = "quintilla"; scoringIdxs = [0,1,2,3,4]; }
+      else if (groups.length && groups[0].idxs.length + w >= 4) { handId = "poker"; const g = groups[0]; scoringIdxs = [...g.idxs.slice(0,4), ...wildIdxs.slice(0, Math.max(0, 4-g.idxs.length))]; }
+      else if (groups.length === 2 && (groups[0].idxs.length + groups[1].idxs.length + w === 5)) { handId = "full"; scoringIdxs = [0,1,2,3,4]; }
+      else {
+        let s5 = null;
+        for (const seq of [[2,3,4,5,6],[1,2,3,4,5]]) {
+          const pk = []; let ms = 0;
+          for (const r of seq) { if (byRank[r].length) pk.push(byRank[r][0]); else ms++; }
+          if (ms <= w && pk.length + ms === 5) { s5 = [...pk, ...wildIdxs.slice(0, ms)]; break; }
+        }
+        if (s5) { handId = "corrida"; scoringIdxs = [0,1,2,3,4]; }
+        else {
+          let s4 = null;
+          for (const seq of [[3,4,5,6],[2,3,4,5],[1,2,3,4]]) {
+            const pk = []; let ms = 0;
+            for (const r of seq) { if (byRank[r].length) pk.push([...byRank[r]].sort((a,b)=>prio(b)-prio(a))[0]); else ms++; }
+            if (ms <= w && pk.length + ms === 4) { s4 = [...pk, ...wildIdxs.slice(0, ms)]; break; }
+          }
+          const hasT = groups.length && groups[0].idxs.length + w >= 3;
+          if (s4) { handId = "corrida_chica"; scoringIdxs = s4; }
+          else if (hasT) { handId = "tercia"; const g = groups[0]; scoringIdxs = [...g.idxs.slice(0,3), ...wildIdxs.slice(0, Math.max(0, 3-g.idxs.length))]; }
+          else if (groups.length >= 2 && groups[0].idxs.length === 2 && groups[1].idxs.length === 2) { handId = "doble_par"; scoringIdxs = [...groups[0].idxs, ...groups[1].idxs]; }
+          else if (groups.length && groups[0].idxs.length + w >= 2) { handId = "par"; const g = groups[0]; scoringIdxs = [...g.idxs.slice(0,2), ...wildIdxs.slice(0, Math.max(0, 2-g.idxs.length))]; }
+          else { handId = "alta"; let bi = 0; for (let i = 1; i < 5; i++) if (FACE_MAP[diceArr[i].currentFace].rank > FACE_MAP[diceArr[bi].currentFace].rank) bi = i; scoringIdxs = [bi]; }
+        }
+      }
+      if (splashAll) scoringIdxs = [0,1,2,3,4]; else scoringIdxs.sort((a,b)=>a-b);
+      const base = getHandBaseStats(handId);
+      return {
+        handId, handName:base.def.name, level:base.lvl, baseChips:base.chips, baseMult:base.mult, scoringIdxs,
+        containsPair:["par","doble_par","tercia","full","poker","quintilla"].includes(handId),
+        containsTercia:["tercia","full","poker","quintilla"].includes(handId)
+      };
+    }
+
+    // =========================================================================
+    // 7. OPEN-FELT 3D SPINNING & BOUNCING PIXEL DICE ARENA
+    // =========================================================================
+    const Arena = {
+      canvas:null, ctx:null, w:460, h:180, hoverIdx:-1, cupAnim:0, rolling:false,
+      dicePhys:[], particles:[], floaters:[],
+
+      initPhys() {
+        this.dicePhys = [];
+        for (let i = 0; i < 5; i++) this.dicePhys.push({
+          x:0,y:0,z:0,startX:0,startY:0,arcY:0,elapsed:0,duration:0.8,
+          turnsX:2,turnsY:2,turnsZ:1,rx:0,ry:0,rz:0,bounced1:false,bounced2:false,
+          settled:true,popZ:0,displayFace:"A",faceTick:0
+        });
+      },
+
+      getDieSize() {
+        const avail = Math.min(this.w / 6.6, this.h * 0.50);
+        // Exact integer multiples of 16px face sprites: 32px face -> 46x46 die, 48px face -> 64x64 die!
+        if (avail >= 64) return { size: 64, faceSize: 48 };
+        return { size: 46, faceSize: 32 };
+      },
+      getSlotPos(i) {
+        const { size } = this.getDieSize();
+        const margin = Math.max(size * 0.72, this.w * 0.12);
+        const span = Math.max(size * 4.4, this.w - margin * 2);
+        return { x: margin + (span / 4) * i, y: this.h * 0.52 };
+      },
+
+      attachCanvas(el) { this.canvas = el; this.ctx = el.getContext("2d"); this.resize(); this.snapAll(); },
+      resize() {
+        if (!this.canvas) return;
+        const r = this.canvas.getBoundingClientRect();
+        if (r.width < 20 || r.height < 20) return;
+        // Exact uniform divisor guarantees 1:1 square pixels (zero stretching on any phone!)
+        const sc = 0.5;
+        this.w = Math.max(1, Math.round(r.width * sc));
+        this.h = Math.max(1, Math.round(r.height * sc));
+        this.canvas.width = this.w; this.canvas.height = this.h;
+        this.ctx.imageSmoothingEnabled = false;
+      },
+
+      snapAll() {
+        for (let i = 0; i < 5; i++) {
+          const p = this.dicePhys[i], sl = this.getSlotPos(i);
+          p.x = sl.x; p.y = sl.y; p.z = 0; p.rx = 0; p.ry = 0; p.rz = 0; p.settled = true;
+          p.displayFace = state ? state.dice[i].currentFace : "A";
+        }
+        this.rolling = false;
+      },
+
+      launchDice(indices) {
+        this.cupAnim = 1.0; this.rolling = true; Sound.shakeCup(); vibrate(25);
+        const cupX = Math.max(24, this.w * 0.08), cupY = this.h * 0.44;
+        indices.forEach((idx, order) => {
+          const p = this.dicePhys[idx];
+          p.settled = false; p.elapsed = 0;
+          p.duration = 0.64 + order * 0.065 + Math.random() * 0.04;
+          p.startX = cupX + (Math.random()-0.5)*8; p.startY = cupY + (Math.random()-0.5)*10;
+          p.arcY = (Math.random()-0.5)*20; p.x = p.startX; p.y = p.startY; p.z = 28;
+          p.turnsX = (Math.random()>0.5?1:-1)*(2+Math.floor(Math.random()*2));
+          p.turnsY = (Math.random()>0.5?1:-1)*(2+Math.floor(Math.random()*2));
+          p.turnsZ = Math.random()>0.5?1:-1;
+          p.bounced1 = false; p.bounced2 = false;
+          p.displayFace = STANDARD_FACES[Math.floor(Math.random()*6)]; p.faceTick = 0;
+        });
+        renderHUD(); updatePlayButtons();
+      },
+
+      popDie(idx, color = "#009dff") {
+        const p = this.dicePhys[idx]; if (!p) return; p.popZ = 15;
+        const sl = this.getSlotPos(idx); this.spawnSparks(sl.x, sl.y - 8, color, 10);
+      },
+      addFloater(idx, text, bg = "#009dff", fg = "#fff") {
+        const sl = this.getSlotPos(idx);
+        this.floaters.push({ x:sl.x, y:sl.y - 26, vy:-0.7, text, bg, fg, life:46 });
+      },
+      spawnSparks(x, y, color, count = 7) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI*2*i)/count + Math.random()*0.5, sp = 0.9 + Math.random()*1.8;
+          this.particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-0.6, color, size:2, life:20+Math.floor(Math.random()*10) });
+        }
+      },
+
+      update(dt) {
+        if (screenMode !== "game" || !this.canvas || !state || state.phase !== "playing") return;
+        const realDt = Math.min(0.1, dt) * (Settings.speed === 2 ? 1.55 : 1);
+        if (this.cupAnim > 0) this.cupAnim = Math.max(0, this.cupAnim - realDt * 2.1);
+        let anyMoving = false;
+        const step = Math.min(2.2, dt * 60 * (Settings.speed === 2 ? 1.4 : 1));
+
+        for (let i = 0; i < 5; i++) {
+          const p = this.dicePhys[i], sl = this.getSlotPos(i);
+          if (p.popZ > 0) p.popZ = Math.max(0, p.popZ - 1.1 * step);
+          if (!p.settled) {
+            p.elapsed += realDt;
+            const u = Math.min(1, p.elapsed / p.duration);
+            if (u >= 1) {
+              p.x = sl.x; p.y = sl.y; p.z = 0; p.rx = 0; p.ry = 0; p.rz = 0; p.settled = true;
+              p.displayFace = state.dice[i].currentFace;
+              Sound.bounce(0.5, state.dice[i].material); this.spawnSparks(p.x, p.y + 6, "#f5c33b", 5);
+            } else {
+              anyMoving = true;
+              const ep = 1 - Math.pow(1 - u, 3);
+              p.x = p.startX + (sl.x - p.startX) * ep;
+              p.y = p.startY + (sl.y - p.startY) * ep + Math.sin(u*Math.PI) * p.arcY * (1-u);
+              if (u < 0.56) { const k = u/0.56; p.z = (1-k)*24 + Math.sin(k*Math.PI)*32; }
+              else if (u < 0.84) {
+                if (!p.bounced1) { p.bounced1 = true; Sound.bounce(0.95, state.dice[i].material); this.spawnSparks(p.x, p.y+8, "#e5dcc5", 6); }
+                p.z = Math.sin(((u-0.56)/0.28)*Math.PI)*15;
+              } else {
+                if (!p.bounced2) { p.bounced2 = true; Sound.bounce(0.6, state.dice[i].material); this.spawnSparks(p.x, p.y+7, "#e5dcc5", 4); }
+                p.z = Math.sin(((u-0.84)/0.16)*Math.PI)*5;
+              }
+              const sr = Math.pow(1-u, 2.3);
+              p.rx = p.turnsX*Math.PI*2*sr; p.ry = p.turnsY*Math.PI*2*sr; p.rz = p.turnsZ*Math.PI*2*sr*0.5;
+              p.displayFace = state.dice[i].currentFace;
+            }
+          } else { p.x = sl.x; p.y = sl.y; p.displayFace = state.dice[i].currentFace; }
+        }
+        if (this.rolling && !anyMoving) { this.rolling = false; renderHUD(); updatePlayButtons(); }
+        for (let i = this.particles.length-1; i >= 0; i--) { const pt = this.particles[i]; pt.x += pt.vx*step; pt.y += pt.vy*step; pt.vy += 0.07*step; pt.life -= step; if (pt.life <= 0) this.particles.splice(i, 1); }
+        for (let i = this.floaters.length-1; i >= 0; i--) { const fl = this.floaters[i]; fl.y += fl.vy*step; fl.life -= step; if (fl.life <= 0) this.floaters.splice(i, 1); }
+      },
+
+      // Crisp Pixel-Art Rounded Square Helper (stepped quarter-circle corners for authentic rounded dice!)
+      fillPixelRoundedRect(ctx, x, y, w, h, r, color) {
+        ctx.fillStyle = color;
+        const rad = Math.max(0, Math.min(r | 0, w >> 1, h >> 1));
+        if (rad <= 0) { ctx.fillRect(x, y, w, h); return; }
+        ctx.fillRect(x, y + rad, w, h - rad * 2);
+        for (let k = 0; k < rad; k++) {
+          const dy = rad - k - 0.5;
+          const inset = Math.round(rad - Math.sqrt(Math.max(0, rad * rad - dy * dy)));
+          const rw = w - inset * 2;
+          if (rw > 0) {
+            ctx.fillRect(x + inset, y + k, rw, 1);
+            ctx.fillRect(x + inset, y + h - 1 - k, rw, 1);
+          }
+        }
+      },
+
+      render(t) {
+        if (screenMode !== "game" || !this.canvas || !this.ctx || !state || state.phase !== "playing") return;
+        const ctx = this.ctx; ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, this.w, this.h);
+
+        if (this.cupAnim > 0) {
+          ctx.save();
+          ctx.translate(22 + Math.sin(this.cupAnim*34)*3, this.h*0.44);
+          ctx.rotate((1 - this.cupAnim) * 1.15);
+          ctx.globalAlpha = Math.min(1, this.cupAnim * 2.2);
+          ctx.drawImage(CUP_SPRITE, -16, -18, 32, 36);
+          ctx.restore();
+        }
+
+        const evalRes = evaluateHand(state.dice);
+        const { size, faceSize } = this.getDieSize();
+        const half = Math.floor(size / 2);
+        const rad = Math.max(7, Math.round(size * 0.22));
+        const innerRad = Math.max(5, rad - 2);
+
+        for (let i = 0; i < 5; i++) {
+          const p = this.dicePhys[i], d = state.dice[i], mat = MATERIALS[d.material];
+          if (!p.settled) {
+            const cHalf = Math.floor(size * 0.44), sh = Math.max(0.45, 1 - p.z / 80);
+            this.fillPixelRoundedRect(ctx, Math.round(p.x - cHalf*sh), Math.round(p.y + cHalf*0.85), Math.round(cHalf*2*sh), 5, 2, "rgba(0,0,0,0.34)");
+            drawCube3D(ctx, p.x, p.y - p.z, cHalf, p.rx, p.ry, p.rz, mat, getCubeSixFaces(d));
+          } else {
+            const isScoring = !this.rolling && evalRes.scoringIdxs.includes(i);
+            const debuffed = isBossActive("sin_ases") && d.currentFace === "A";
+            const plomo = i === 0 && isBossActive("dado_maldito");
+            const sway = Math.round(Math.sin(t*2.8 + i*1.1) * 1.4);
+            const lift = (d.locked ? -9 : 0) + ((this.hoverIdx === i && !isAnimating) ? -3 : 0) - p.popZ;
+            const cx = Math.round(p.x), cy = Math.round(p.y + sway + lift);
+            const x0 = cx - half, y0 = cy - half;
+
+            // Ground Cast Shadow (rounded pill matched to rounded die)
+            const sc = Math.max(0.55, 1 - Math.abs(lift) / 50);
+            this.fillPixelRoundedRect(ctx, Math.round(cx - half*sc + 4), Math.round(p.y + half + 1), Math.round((size - 8)*sc), 5, 2, "rgba(0,0,0,0.35)");
+
+            // Golden Scoring Indicator Bar under die
+            if (isScoring) {
+              ctx.fillStyle = "#f5c33b";
+              ctx.fillRect(cx - Math.floor(size*0.36), Math.round(p.y + half + 8), Math.floor(size*0.72), 3);
+            }
+
+            // 1. Crisp 1:1 Rounded Square Outer Rim (Gold if locked, dark ink otherwise)
+            this.fillPixelRoundedRect(ctx, x0, y0, size, size, rad, d.locked ? "#f5c33b" : "#181d22");
+
+            // 2. Inner 3D Side Bevel (kept INSIDE the 1:1 rounded square footprint!)
+            this.fillPixelRoundedRect(ctx, x0 + 2, y0 + 2, size - 4, size - 4, innerRad, d.locked ? "#b87f12" : mat.edge);
+
+            // 3. Main Rounded Top Face (with 3px lower bevel lip cleanly inside)
+            const faceH = size - 7;
+            this.fillPixelRoundedRect(ctx, x0 + 2, y0 + 2, size - 4, faceH, innerRad, debuffed ? "#7c848c" : mat.top);
+
+            // 4. Subtle top & left specular pixel glints cleanly tucked inside rounded corners
+            ctx.fillStyle = "rgba(255,255,255,0.72)";
+            ctx.fillRect(x0 + rad, y0 + 3, Math.max(4, size - rad * 2), 2);
+            ctx.fillRect(x0 + 3, y0 + rad, 2, Math.max(4, faceH - rad * 2));
+
+            // 5. Draw Face Sprite at EXACT 1:1 NATIVE PIXEL SCALE (32x32 or 48x48 — ZERO DEFORMATION!)
+            const fx = Math.round(cx - faceSize / 2);
+            const fy = Math.round(y0 + 2 + (faceH - faceSize) / 2);
+            const nativeSpr = faceSize === 32 ? FACE_SPRITES_2X[d.currentFace] : FACE_SPRITES[d.currentFace];
+            ctx.drawImage(nativeSpr, fx, fy);
+
+            if (debuffed) {
+              ctx.strokeStyle = "#fe5f55"; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.moveTo(x0+6,y0+6); ctx.lineTo(x0+size-6,y0+size-6);
+              ctx.moveTo(x0+size-6,y0+6); ctx.lineTo(x0+6,y0+size-6); ctx.stroke();
+            }
+
+            if (mat.badge) {
+              const bw = Math.round(mat.badge.length * 4.8 + 6);
+              const by = y0 + size - 9;
+              ctx.fillStyle = "#191f23"; ctx.fillRect(Math.round(x0 + size - bw), by, bw, 10);
+              ctx.fillStyle = "#f5c33b"; ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
+              ctx.fillText(mat.badge, Math.round(x0 + size - bw/2), by + 7);
+            }
+
+            if (d.locked) {
+              const txt = plomo ? "PLOMO" : "GUARDADO";
+              const bw = txt.length * 4.8 + 6;
+              ctx.fillStyle = plomo ? "#fe5f55" : "#f5c33b";
+              ctx.fillRect(Math.round(cx - bw/2), y0 - 14, Math.round(bw), 10);
+              ctx.fillStyle = plomo ? "#fff" : "#1a1204";
+              ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
+              ctx.fillText(txt, cx, y0 - 6);
+            }
+
+            ctx.fillStyle = isScoring ? "#ffe58a" : "rgba(255,255,255,0.78)";
+            ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
+            ctx.fillText(`+${FACE_MAP[d.currentFace].chips}`, cx, Math.round(p.y + half + 19));
+          }
+        }
+
+        for (const pt of this.particles) { ctx.fillStyle = pt.color; ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size); }
+        for (const fl of this.floaters) {
+          ctx.save(); ctx.globalAlpha = Math.min(1, fl.life / 12);
+          ctx.font = "11px CubiletroPixel, monospace";
+          const tw = ctx.measureText(fl.text).width + 8;
+          ctx.fillStyle = "#111619"; ctx.fillRect(Math.round(fl.x - tw/2) - 1, Math.round(fl.y - 10) - 1, tw + 2, 14);
+          ctx.fillStyle = fl.bg; ctx.fillRect(Math.round(fl.x - tw/2), Math.round(fl.y - 10), tw, 12);
+          ctx.fillStyle = fl.fg; ctx.textAlign = "center"; ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y - 1));
+          ctx.restore();
+        }
+      },
+
+      hitTest(clientX, clientY) {
+        if (!this.canvas) return -1;
+        const r = this.canvas.getBoundingClientRect();
+        const x = ((clientX - r.left) / r.width) * this.w, y = ((clientY - r.top) / r.height) * this.h;
+        const half = this.getDieSize().size * 0.65;
+        for (let i = 0; i < 5; i++) {
+          const sl = this.getSlotPos(i);
+          if (Math.abs(x - sl.x) <= half && Math.abs(y - sl.y) <= half + 14) return i;
+        }
+        return -1;
+      }
+    };
+    Arena.initPhys();
+
+    // 60fps Loop
+    let lastTs = 0, bgF = 0;
+    function tick(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts; bgTime += dt;
+      if ((bgF++ % 2) === 0) renderSwirl();
+      if (screenMode === "menu") MenuDice.render(bgTime);
+      else { renderFlames(bgTime); Arena.update(dt); Arena.render(bgTime); }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 8. CORE GAMEPLAY & SCORING
+    // =========================================================================
+    const wait = (ms) => new Promise(res => setTimeout(res, Math.max(35, ms / Settings.speed)));
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+    function bump(id) {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.remove("anim-bump"); void el.offsetWidth; el.classList.add("anim-bump");
+    }
+    function spawnJokerCallout(el, txt, bg, fg = "#fff") {
+      if (!el) return;
+      const b = document.createElement("div"); b.className = "px-callout";
+      b.style.background = bg; b.style.color = fg; b.textContent = txt;
+      el.appendChild(b); setTimeout(() => b.remove(), 740);
+    }
+
+    function startNewRun(deckId) { Sound.newRun(); state = createInitialState(deckId); saveRun(); closeModal(); showGame(); }
+
+    function startBlind() {
+      const meta = getBlindMeta();
+      if (state.blindIdx === 2) Sound.bossEnter(); else Sound.blindSelect();
+      state.phase = "playing"; state.currentScore = 0;
+      state.targetScore = getBlindTarget(state.ante, state.blindIdx, meta.boss);
+      state.handsLeft = state.baseHands - (isBossActive("apuesta_alta") ? 1 : 0);
+      state.rerollsLeft = isBossActive("cubilete_roto") ? 1 : state.baseRerolls;
+      state.rerollsUsedThisHand = 0; state.blindPlayedHands = []; flamesHot = false; selectedJokerUid = null;
+      rollFreshHand(); saveRun(); render(); Arena.launchDice([0,1,2,3,4]);
+    }
+
+    function rollFreshHand() {
+      state.rerollsUsedThisHand = 0;
+      state.dice.forEach(d => { d.locked = false; d.currentFace = d.faces[Math.floor(Math.random()*d.faces.length)]; });
+      if (isBossActive("dado_maldito")) state.dice[0].locked = true;
+    }
+
+    function skipBlind() {
+      if (state.phase !== "blind_select" || state.blindIdx >= 2) return;
+      const tag = state.anteTags[state.blindIdx]; Sound.blindSkip();
+      if (tag.id === "tag_money") { state.money += 12; showToast("Etiqueta: +$12"); }
+      else if (tag.id === "tag_rare") {
+        if (state.amuletos.length < state.maxAmuletos) {
+          const r = AMULETO_DEFS.filter(a => a.rarity === "raro" && !hasAmuleto(a.id));
+          if (r.length) { const p = r[Math.floor(Math.random()*r.length)]; state.amuletos.push(makeAmuletoInstance(p.id)); showToast(`¡Amuleto Raro: ${p.name}!`); }
+          else { state.money += 8; showToast("+$8"); }
+        } else { state.money += 8; showToast("+$8"); }
+      } else if (tag.id === "tag_level") {
+        const h = HAND_TYPES[Math.floor(Math.random()*HAND_TYPES.length)]; state.handLevels[h.id] += 2; showToast(`${h.name} +2 Nv!`);
+      } else if (tag.id === "tag_glass") {
+        const d = state.dice[Math.floor(Math.random()*5)]; d.material = "vidrio"; showToast(`Dado #${d.idx+1} → Vidrio`);
+      } else if (tag.id === "tag_loaded") {
+        [0,1,2,3,4].sort(()=>Math.random()-0.5).slice(0,2).forEach(i => upgradeLowestFaceToAce(state.dice[i]));
+        showToast("2 dados cargados con As!");
+      }
+      state.blindIdx++; saveRun(); render();
+    }
+
+    function toggleLockDie(idx) {
+      if (isAnimating || Arena.rolling || state.phase !== "playing") return;
+      if (idx === 0 && isBossActive("dado_maldito")) { Sound.blocked(); showToast("Dado #1 bloqueado"); return; }
+      selectedJokerUid = null; renderJokerPopover();
+      state.dice[idx].locked = !state.dice[idx].locked;
+      if (state.dice[idx].locked) Sound.dieLock(); else Sound.dieUnlock();
+      updatePlayButtons(); saveRun();
+    }
+
+    function rerollUnlocked() {
+      if (isAnimating || Arena.rolling || state.phase !== "playing") return;
+      if (state.rerollsLeft <= 0) { Sound.blocked(); showToast("Sin Re-tiros"); return; }
+      const unl = state.dice.filter(d => !d.locked).map(d => d.idx);
+      if (!unl.length) { Sound.blocked(); showToast("Suelta al menos 1 dado"); return; }
+      selectedJokerUid = null; renderJokerPopover();
+      if (isBossActive("impuesto")) state.money = Math.max(0, state.money - 1);
+      state.rerollsLeft--; state.rerollsUsedThisHand++;
+      state.amuletos.forEach(a => { if (a.id === "acumulador") a.bonusMult = (a.bonusMult||0)+2; });
+      unl.forEach(i => { const d = state.dice[i]; d.currentFace = d.faces[Math.floor(Math.random()*d.faces.length)]; });
+      renderHUD(); renderTrays(); Arena.launchDice(unl); saveRun();
+    }
+
+    async function scoreCurrentHand() {
+      if (isAnimating || Arena.rolling || state.phase !== "playing") return;
+      const ev = evaluateHand(state.dice);
+      if (isBossActive("sin_repetir") && state.blindPlayedHands.includes(ev.handId)) { Sound.blocked(); showToast(`Ya jugaste ${ev.handName}`); return; }
+
+      selectedJokerUid = null; renderJokerPopover();
+      Sound.playHand();
+      isAnimating = true; state.handsLeft--;
+      document.getElementById("hud-hands").textContent = state.handsLeft;
+      state.handPlayed[ev.handId]++; state.blindPlayedHands.push(ev.handId); state.stats.handsScored++;
+      state.amuletos.forEach(a => { if (a.id === "bola_fuego") a.bonusChips = (a.bonusChips||0)+15; });
+      updatePlayButtons();
+
+      let chips = ev.baseChips, mult = ev.baseMult, stepSnd = 0;
+      const sync = () => {
+        const tot = Math.round(chips * mult);
+        document.getElementById("hud-chips").textContent = Math.floor(chips).toLocaleString("es-MX");
+        document.getElementById("hud-mult").textContent = Number.isInteger(mult) ? mult : mult.toFixed(1);
+        document.getElementById("hud-formula-sub").textContent = `= ${tot.toLocaleString("es-MX")}`;
+        if (tot >= state.targetScore * 0.72) flamesHot = true;
+      };
+      sync(); Sound.chip(0); await wait(210);
+
+      const acesDebuffed = isBossActive("sin_ases"), ecoN = countEffectiveAmuletos("eco"), dfN = countEffectiveAmuletos("doble_fondo");
+      const glassSet = new Set();
+
+      for (let pos = 0; pos < ev.scoringIdxs.length; pos++) {
+        const di = ev.scoringIdxs[pos], die = state.dice[di];
+        if (acesDebuffed && die.currentFace === "A") { Arena.addFloater(di, "ANULADO", "#475569"); await wait(180); continue; }
+        const tr = 1 + (pos === 0 ? ecoN : 0) + (die.material !== "hueso" ? dfN : 0);
+        for (let t = 0; t < tr; t++) {
+          if (t > 0) { Arena.addFloater(di, "¡OTRA VEZ!", "#009dff"); await wait(140); }
+          const fc = FACE_MAP[die.currentFace].chips;
+          chips += fc; Arena.popDie(di, "#009dff"); Arena.addFloater(di, `+${fc}`, "#009dff");
+          Sound.chip(stepSnd++); bump("box-chips"); sync(); await wait(220);
+
+          if (die.material === "fuego") { mult += 6; Arena.popDie(di, "#fe5f55"); Arena.addFloater(di, "+6M", "#fe5f55"); Sound.mult(stepSnd++); bump("box-mult"); sync(); await wait(200); }
+          else if (die.material === "marfil") { chips += 40; Arena.popDie(di, "#009dff"); Arena.addFloater(di, "+40F", "#009dff"); Sound.chip(stepSnd++); bump("box-chips"); sync(); await wait(200); }
+          else if (die.material === "vidrio") { mult *= 2; glassSet.add(di); Arena.popDie(di, "#fe5f55"); Arena.addFloater(di, "×2M", "#b91c1c"); Sound.mult(stepSnd++, true); bump("box-mult"); sync(); await wait(220); }
+          else if (die.material === "oro") { state.money += 3; Arena.popDie(di, "#f5c33b"); Arena.addFloater(di, "+$3", "#f5c33b", "#111"); Sound.coin(); document.getElementById("hud-money").textContent = `$${state.money}`; await wait(190); }
+          else if (die.material === "suertudo") {
+            if (Math.random() < 1/3) { mult += 20; Arena.popDie(di, "#fe5f55"); Arena.addFloater(di, "+20M!", "#fe5f55"); Sound.mult(stepSnd++); bump("box-mult"); sync(); await wait(200); }
+            if (Math.random() < 1/5) { state.money += 8; Arena.addFloater(di, "+$8!", "#f5c33b", "#111"); Sound.coin(); document.getElementById("hud-money").textContent = `$${state.money}`; await wait(180); }
+          }
+
+          for (let ai = 0; ai < state.amuletos.length; ai++) {
+            const am = state.amuletos[ai], eid = resolveEffectiveAmuletoId(ai), el = document.getElementById(`am-${am.uid}`);
+            if (eid === "as_oros" && die.currentFace === "A") { chips += 30; mult += 4; fireJoker(el, "+30/+4M", "#fe5f55", stepSnd++); sync(); await wait(190); }
+            else if (eid === "la_corona" && (die.currentFace==="K"||die.currentFace==="Q")) { mult += 5; fireJoker(el, "+5M", "#fe5f55", stepSnd++); sync(); await wait(180); }
+            else if (eid === "diez_rojo" && die.currentFace === "10") { chips += 25; mult += 4; fireJoker(el, "+25/+4M", "#fe5f55", stepSnd++); sync(); await wait(180); }
+            else if (eid === "negra_suerte" && die.currentFace === "9") { chips += 45; mult += 3; fireJoker(el, "+45/+3M", "#fe5f55", stepSnd++); sync(); await wait(180); }
+          }
+        }
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const d = state.dice[i];
+        if (d.material === "acero" && !(acesDebuffed && d.currentFace === "A")) {
+          mult *= 1.5; Arena.popDie(i, "#fe5f55"); Arena.addFloater(i, "×1.5M", "#b91c1c");
+          Sound.mult(stepSnd++, true); bump("box-mult"); sync(); await wait(210);
+        }
+      }
+
+      for (let ai = 0; ai < state.amuletos.length; ai++) {
+        const am = state.amuletos[ai], el = document.getElementById(`am-${am.uid}`);
+        const eid = resolveEffectiveAmuletoId(ai), src = eid === am.id ? am : state.amuletos[ai + 1];
+
+        if (am.edition === "foil") { chips += 50; fireJoker(el, "+50F", "#009dff", stepSnd++, false, true); sync(); await wait(170); }
+        else if (am.edition === "holo") { mult += 10; fireJoker(el, "+10M", "#fe5f55", stepSnd++); sync(); await wait(170); }
+
+        let fired = false, lbl = "", bg = "#fe5f55", isX = false, isC = false;
+        switch (eid) {
+          case "cantinero": mult += 5; fired = true; lbl = "+5M"; break;
+          case "par_reyes": if (ev.containsPair) { mult += 12; fired = true; lbl = "+12M"; } break;
+          case "trio_norteno": if (ev.containsTercia) { mult += 18; fired = true; lbl = "+18M"; } break;
+          case "mano_firme": if (state.rerollsLeft > 0) { const a = state.rerollsLeft*3; mult += a; fired = true; lbl = `+${a}M`; } break;
+          case "plomo_alto": if (ev.scoringIdxs.every(i => FACE_MAP[state.dice[i].currentFace].rank >= 3)) { chips += 90; fired = true; lbl = "+90F"; bg = "#009dff"; isC = true; } break;
+          case "principiante": if (ev.level === 1) { chips += 75; fired = true; lbl = "+75F"; bg = "#009dff"; isC = true; } break;
+          case "bola_fuego": { const b = (src && src.bonusChips)||15; chips += b; fired = true; lbl = `+${b}F`; bg = "#009dff"; isC = true; break; }
+          case "acumulador": { const b = (src && src.bonusMult)||0; if (b>0) { mult += b; fired = true; lbl = `+${b}M`; } break; }
+          case "alcancia": { const a = Math.floor(state.money/5)*2; if (a>0) { mult += a; fired = true; lbl = `+${a}M`; } break; }
+          case "escalera": if (ev.handId==="corrida"||ev.handId==="corrida_chica") { chips += 60; mult += 24; fired = true; lbl = "+60/+24M"; } break;
+          case "cubilete_carg": if (state.rerollsUsedThisHand === 0) { mult *= 2.2; fired = true; lbl = "×2.2M"; bg = "#b91c1c"; isX = true; } break;
+          case "ultimo_aliento": if (state.handsLeft === 0) { mult *= 2.5; fired = true; lbl = "×2.5M"; bg = "#b91c1c"; isX = true; } break;
+          case "full_cantina": if (ev.handId === "full") { mult *= 2.5; fired = true; lbl = "×2.5M"; bg = "#b91c1c"; isX = true; } break;
+          case "loteria_x3": if (Math.random()<1/3) { mult *= 3; fired = true; lbl = "×3M!"; bg = "#b91c1c"; isX = true; } else { spawnJokerCallout(el, "NADA", "#475569"); await wait(120); } break;
+          case "mezcalero": { const xm = 1 + state.mezcalesDrunk*0.25; if (xm>1) { mult *= xm; fired = true; lbl = `×${xm.toFixed(2)}M`; bg = "#b91c1c"; isX = true; } break; }
+          case "poker_ases": if (ev.handId==="poker"||ev.handId==="quintilla") { mult *= 3.5; fired = true; lbl = "×3.5M"; bg = "#b91c1c"; isX = true; } break;
+          case "la_catrina": { const xm = 1.5 + state.glassBroken*0.5; mult *= xm; fired = true; lbl = `×${xm.toFixed(1)}M`; bg = "#b91c1c"; isX = true; break; }
+          case "vacio": { const xm = Math.pow(1.5, (state.maxAmuletos-state.amuletos.length)+1); mult *= xm; fired = true; lbl = `×${xm.toFixed(2)}M`; bg = "#b91c1c"; isX = true; break; }
+        }
+        if (fired) { fireJoker(el, lbl, bg, stepSnd++, isX, isC); sync(); await wait(240); }
+        if (am.edition === "poly") { mult *= 1.5; fireJoker(el, "×1.5M", "#b91c1c", stepSnd++, true); sync(); await wait(190); }
+      }
+
+      for (const di of glassSet) {
+        if (Math.random() < 0.25) {
+          state.dice[di].material = "hueso"; state.glassBroken++;
+          Sound.shatter(); Arena.spawnSparks(Arena.getSlotPos(di).x, Arena.getSlotPos(di).y, "#8be0ff", 14);
+          Arena.addFloater(di, "¡ROTO!", "#fe5f55"); showToast(`Dado #${di+1} de Vidrio roto`); await wait(220);
+        }
+      }
+
+      const handTotal = Math.round(chips * mult);
+      state.currentScore += handTotal;
+      if (handTotal > state.stats.bestHandScore) { state.stats.bestHandScore = handTotal; state.stats.bestHandName = ev.handName; }
+      if (handTotal > Settings.bestHand) { Settings.bestHand = handTotal; Settings.save(); }
+
+      Sound.scoreTotal(flamesHot); bump("hud-score");
+      document.getElementById("hud-score").textContent = state.currentScore.toLocaleString("es-MX");
+      document.getElementById("hud-progress").style.width = `${Math.min(100, (state.currentScore/state.targetScore)*100)}%`;
+
+      await wait(440);
+      flamesHot = false; isAnimating = false;
+      if (state.currentScore >= state.targetScore) finishBlindWin();
+      else if (state.handsLeft <= 0) { state.phase = "gameover"; Sound.gameOver(); clearRun(); render(); }
+      else { rollFreshHand(); saveRun(); render(); Arena.launchDice([0,1,2,3,4]); }
+    }
+
+    function fireJoker(el, lbl, bg, step, isX = false, isC = false) {
+      if (el) { el.classList.remove("anim-pop"); void el.offsetWidth; el.classList.add("anim-pop"); }
+      if (isC) { Sound.chip(step); bump("box-chips"); } else { Sound.mult(step, isX); bump("box-mult"); }
+      spawnJokerCallout(el, lbl, bg);
+    }
+
+    function finishBlindWin() {
+      const meta = getBlindMeta(); state.stats.blindsBeaten++;
+      if (!state.endless && state.ante === 8 && state.blindIdx === 2) { state.phase = "victory"; Sound.blindWin(); saveRun(); render(); return; }
+      const br = meta.reward, hb = state.handsLeft, intr = Math.min(state.interestCap, Math.floor(state.money/5)), mid = countEffectiveAmuletos("midas")*4;
+      state.cashOutInfo = { blindName:meta.name, blindReward:br, handsBonus:hb, interest:intr, midasBonus:mid, total:br+hb+intr+mid };
+      state.phase = "cash_out"; Sound.blindWin(); saveRun(); render();
+    }
+
+    // =========================================================================
+    // 9. SHOP (LA CANTINA)
+    // =========================================================================
+    function makeAmuletoInstance(id) {
+      const def = AMULETO_MAP[id], r = Math.random();
+      let ed = null, ex = 0;
+      if (r < 0.04) { ed="poly"; ex=4; } else if (r < 0.11) { ed="holo"; ex=3; } else if (r < 0.19) { ed="foil"; ex=2; }
+      return { uid:uid(), id:def.id, edition:ed, buyPrice:def.cost+ex, sellPrice:Math.max(2, Math.floor((def.cost+ex)/2)), bonusChips:0, bonusMult:0 };
+    }
+    function rollOffer() {
+      const owned = new Set(state.amuletos.map(a => a.id)), r = Math.random();
+      let rar = r<0.05?"legendario":r<0.24?"raro":r<0.58?"poco_comun":"comun";
+      let pool = AMULETO_DEFS.filter(a => a.rarity === rar && !owned.has(a.id));
+      if (!pool.length) pool = AMULETO_DEFS.filter(a => !owned.has(a.id));
+      if (!pool.length) pool = AMULETO_DEFS;
+      return makeAmuletoInstance(pool[Math.floor(Math.random()*pool.length)].id);
+    }
+    function populateShop() {
+      const offers = [], seen = new Set();
+      for (let i = 0; i < 3; i++) { let c = rollOffer(), tr = 0; while (seen.has(c.id) && tr++ < 10) c = rollOffer(); seen.add(c.id); offers.push(c); }
+      state.shopItems = offers;
+      state.shopDrinks = [...HAND_TYPES].sort(()=>Math.random()-0.5).slice(0,2).map(h => ({ uid:uid(), handId:h.id, cost:Math.max(2, 3-state.shopDiscount) }));
+      state.shopLoteria = [...LOTERIA_CARDS].sort(()=>Math.random()-0.5).slice(0,2).map(c => ({ uid:uid(), cardId:c.id, cost:Math.max(2, c.cost-state.shopDiscount) }));
+    }
+    function openShop() { state.phase = "shop"; state.shopRerollCost = 5; selectedJokerUid = null; populateShop(); saveRun(); render(); }
+
+    function upgradeLowestFaceToAce(die) {
+      let low = 0; for (let i = 1; i < 6; i++) if (FACE_MAP[die.faces[i]].rank < FACE_MAP[die.faces[low]].rank) low = i;
+      die.faces[low] = "A"; die.currentFace = "A";
+    }
+    function applyLoteria(card, di) {
+      const die = di !== null ? state.dice[di] : null; Sound.loteriaUse();
+      switch (card.id) {
+        case "lot_sol": die.material = "oro"; showToast(`Dado #${di+1} → Oro`); break;
+        case "lot_diablo": die.material = "fuego"; showToast(`Dado #${di+1} → Fuego`); break;
+        case "lot_dama": die.material = "vidrio"; showToast(`Dado #${di+1} → Vidrio`); break;
+        case "lot_valiente": die.material = "acero"; showToast(`Dado #${di+1} → Acero`); break;
+        case "lot_estrella": die.material = "marfil"; showToast(`Dado #${di+1} → Marfil`); break;
+        case "lot_mundo": die.material = "suertudo"; showToast(`Dado #${di+1} → Suertudo`); break;
+        case "lot_corona": upgradeLowestFaceToAce(die); showToast(`Dado #${di+1} cargado con As!`); break;
+        case "lot_alacran": {
+          let hi = die.faces[0]; die.faces.forEach(f => { if (FACE_MAP[f].rank > FACE_MAP[hi].rank) hi = f; });
+          for (let k = 0; k < 2; k++) { let low = 0; for (let i = 1; i < 6; i++) if (FACE_MAP[die.faces[i]].rank < FACE_MAP[die.faces[low]].rank) low = i; die.faces[low] = hi; }
+          die.currentFace = hi; showToast(`Dado #${di+1} reforzado con ${hi}!`); break;
+        }
+        case "lot_mano": { const g = Math.min(18, state.money); state.money += g; showToast(`La Mano: +$${g}`); break; }
+        case "lot_muerte": {
+          const s = [...HAND_TYPES].sort((a,b)=>(state.handPlayed[b.id]||0)-(state.handPlayed[a.id]||0));
+          s.slice(0,2).forEach(h => state.handLevels[h.id]++); showToast(`${s[0].name} y ${s[1].name} +1 Nv!`); break;
+        }
+      }
+      saveRun();
+    }
+
+    // =========================================================================
+    // 10. RENDERING (AUTHENTIC BALATRO HUD, TRAYS & STAGE)
+    // =========================================================================
+    function getAmuletoLive(am) {
+      if (am.id === "bola_fuego") return `+${am.bonusChips||0}F`;
+      if (am.id === "acumulador") return `+${am.bonusMult||0}M`;
+      if (am.id === "alcancia") return `+${Math.floor(state.money/5)*2}M`;
+      if (am.id === "mezcalero") return `×${(1+state.mezcalesDrunk*0.25).toFixed(2)}`;
+      if (am.id === "la_catrina") return `×${(1.5+state.glassBroken*0.5).toFixed(1)}`;
+      if (am.id === "vacio") return `×${Math.pow(1.5,(state.maxAmuletos-state.amuletos.length)+1).toFixed(1)}`;
+      return "";
+    }
+
+    function renderHUD() {
+      const meta = getBlindMeta(), isShop = state.phase === "shop";
+      const banner = document.getElementById("hud-banner");
+      banner.className = `blind-header ${isShop ? "bh-shop" : meta.cls}`;
+      document.getElementById("hud-blind-name").textContent = isShop ? "LA CANTINA" : meta.name;
+
+      const coin = document.getElementById("hud-coin");
+      coin.style.background = isShop ? "#f5c33b" : meta.coinBg;
+      coin.style.color = isShop ? "#1b1204" : "#fff";
+      coin.textContent = isShop ? "$" : meta.coinTxt;
+
+      const target = state.phase === "playing" ? state.targetScore : getBlindTarget(state.ante, state.blindIdx, meta.boss);
+      const goalLbl = document.getElementById("hud-goal-lbl");
+      if (goalLbl) goalLbl.textContent = isShop ? "Compra mejoras" : "Puntaje mínimo";
+      document.getElementById("hud-target").textContent = isShop ? "TIENDA" : target.toLocaleString("es-MX");
+      document.getElementById("hud-reward").textContent = isShop ? `Dinero: $${state.money}` : `Premio: ${"$".repeat(Math.min(5, meta.reward))}`;
+
+      const bDesc = document.getElementById("hud-boss-desc");
+      if (meta.boss && !isShop) { bDesc.textContent = meta.boss.desc; bDesc.classList.remove("hidden"); }
+      else bDesc.classList.add("hidden");
+
+      document.getElementById("hud-score").textContent = state.currentScore.toLocaleString("es-MX");
+      document.getElementById("hud-progress").style.width = `${Math.min(100, target > 0 ? (state.currentScore/target)*100 : 0)}%`;
+      document.getElementById("hud-hands").textContent = state.phase === "playing" ? state.handsLeft : state.baseHands;
+      document.getElementById("hud-rerolls").textContent = state.phase === "playing" ? state.rerollsLeft : state.baseRerolls;
+      document.getElementById("hud-money").textContent = `$${state.money}`;
+      document.getElementById("hud-ante").textContent = state.endless ? `∞ ${state.ante}` : `${state.ante}/8`;
+      document.getElementById("hud-round").textContent = state.roundNumber;
+
+      if (state.phase === "playing" && !isAnimating) {
+        if (Arena.rolling) {
+          document.getElementById("hud-hand-name").textContent = "Girando...";
+          document.getElementById("hud-hand-lvl").textContent = "";
+          document.getElementById("hud-chips").textContent = "?";
+          document.getElementById("hud-mult").textContent = "?";
+          document.getElementById("hud-formula-sub").textContent = "";
+        } else {
+          const ev = evaluateHand(state.dice);
+          document.getElementById("hud-hand-name").textContent = ev.handName;
+          document.getElementById("hud-hand-lvl").textContent = `Nv.${ev.level}`;
+          document.getElementById("hud-chips").textContent = ev.baseChips;
+          document.getElementById("hud-mult").textContent = ev.baseMult;
+          const rep = isBossActive("sin_repetir") && state.blindPlayedHands.includes(ev.handId);
+          document.getElementById("hud-formula-sub").textContent = rep ? "JUGADA BLOQUEADA" : "";
+        }
+      } else if (state.phase !== "playing") {
+        document.getElementById("hud-hand-name").textContent = isShop ? "Tienda" : "Elige Ciega";
+        document.getElementById("hud-hand-lvl").textContent = "";
+        document.getElementById("hud-chips").textContent = "0";
+        document.getElementById("hud-mult").textContent = "0";
+        document.getElementById("hud-formula-sub").textContent = "";
+      }
+    }
+
+    function renderTrays() {
+      const amTray = document.getElementById("amuletos-tray");
+      const cardsHTML = state.amuletos.map((am, i) => {
+        const def = AMULETO_MAP[am.id], live = getAmuletoLive(am), sel = selectedJokerUid === am.uid;
+        return `
+          <div id="am-${am.uid}" data-sel-am="${am.uid}" class="joker-card ${am.edition ? "ed-"+am.edition : ""} ${sel ? "selected" : ""}" style="animation-delay:${(i*0.38).toFixed(2)}s">
+            <div class="rar-pill r-${def.rarity}">${am.edition ? am.edition.toUpperCase() : (def.rarity==="poco_comun"?"P.Común":def.rarity)}</div>
+            <img src="${ICON_URLS[def.icon]}" width="20" height="20" alt=""/>
+            <div class="jc-name">${def.name}</div>
+            ${live ? `<div class="jc-live">${live}</div>` : ""}
+          </div>`;
+      }).join("");
+      amTray.innerHTML = `${cardsHTML}<div class="well-counter">${state.amuletos.length}/${state.maxAmuletos}</div>`;
+
+      const cTray = document.getElementById("consumables-tray");
+      const consHTML = state.consumables.map(c => {
+        const card = LOTERIA_CARDS.find(x => x.id === c.cardId);
+        return `
+          <div data-use-cons="${c.uid}" class="lot-card" title="${card.desc}">
+            <img src="${ICON_URLS[card.icon]}" width="18" height="18" alt=""/>
+            <div style="font-size:clamp(8px,1vw,10px);text-align:center;line-height:0.95;">${card.name}</div>
+            <span style="font-size:8px;background:#fe5f55;color:#fff;padding:1px 4px;border-radius:3px;">USAR</span>
+          </div>`;
+      }).join("");
+      cTray.innerHTML = `${consHTML}<div class="well-counter">${state.consumables.length}/${state.maxConsumables}</div>`;
+
+      document.querySelectorAll("[data-sel-am]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isAnimating) return;
+          const u = el.getAttribute("data-sel-am");
+          selectedJokerUid = selectedJokerUid === u ? null : u;
+          if (selectedJokerUid) Sound.amuletoSelect(); else Sound.uiClose();
+          renderTrays();
+          renderJokerPopover();
+        });
+      });
+      document.querySelectorAll("[data-use-cons]").forEach(el => {
+        el.addEventListener("click", () => useConsumable(el.getAttribute("data-use-cons")));
+      });
+      renderJokerPopover();
+    }
+
+    function renderJokerPopover() {
+      const pop = document.getElementById("joker-popover");
+      if (!selectedJokerUid || !state) { pop.classList.add("hidden"); return; }
+      const idx = state.amuletos.findIndex(a => a.uid === selectedJokerUid);
+      if (idx < 0) { selectedJokerUid = null; pop.classList.add("hidden"); return; }
+      const am = state.amuletos[idx], def = AMULETO_MAP[am.id], live = getAmuletoLive(am);
+      pop.classList.remove("hidden");
+      pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="font-size:15px;color:#f5c33b;">${def.name} ${am.edition ? `[${am.edition.toUpperCase()}]` : ""}</div>
+          <button id="pop-close" class="bal-btn btn-slate" style="padding:2px 7px;font-size:11px;">✕</button>
+        </div>
+        <div class="bal-well" style="padding:6px 8px;font-size:12px;color:#fff;">
+          ${def.desc} ${live ? `<span style="color:#fe5f55;margin-left:6px;">(${live})</span>` : ""}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;">
+          <button id="pop-left" ${idx===0?"disabled":""} class="bal-btn btn-blue" style="padding:5px;font-size:12px;">◀ Izq</button>
+          <button id="pop-right" ${idx===state.amuletos.length-1?"disabled":""} class="bal-btn btn-blue" style="padding:5px;font-size:12px;">Der ▶</button>
+          <button id="pop-sell" class="bal-btn btn-green" style="padding:5px;font-size:12px;">Vender +$${am.sellPrice}</button>
+        </div>
+      `;
+      document.getElementById("pop-close").addEventListener("click", () => { Sound.uiClose(); selectedJokerUid = null; renderTrays(); });
+      document.getElementById("pop-left").addEventListener("click", () => {
+        [state.amuletos[idx], state.amuletos[idx-1]] = [state.amuletos[idx-1], state.amuletos[idx]];
+        Sound.uiReorder(); saveRun(); renderTrays();
+      });
+      document.getElementById("pop-right").addEventListener("click", () => {
+        [state.amuletos[idx], state.amuletos[idx+1]] = [state.amuletos[idx+1], state.amuletos[idx]];
+        Sound.uiReorder(); saveRun(); renderTrays();
+      });
+      document.getElementById("pop-sell").addEventListener("click", () => {
+        state.money += am.sellPrice; state.amuletos.splice(idx, 1); selectedJokerUid = null;
+        Sound.sellAmuleto(); showToast(`Vendido ${def.name} +$${am.sellPrice}`); saveRun(); render();
+      });
+    }
+
+    function updatePlayButtons() {
+      const btnR = document.getElementById("btn-reroll"), btnS = document.getElementById("btn-score");
+      if (!btnR || !btnS) return;
+      const unl = state.dice.filter(d => !d.locked).length;
+      const ev = evaluateHand(state.dice);
+      const rep = isBossActive("sin_repetir") && state.blindPlayedHands.includes(ev.handId);
+      btnS.disabled = isAnimating || Arena.rolling || rep;
+      btnS.innerHTML = `Jugar Mano<span class="btn-sub">${ev.handName}</span>`;
+      btnR.disabled = isAnimating || Arena.rolling || state.rerollsLeft <= 0 || unl === 0;
+      btnR.innerHTML = `Re-tirar (${unl})<span class="btn-sub">${isBossActive("impuesto")?"-$1 por tiro":"Quedan "+state.rerollsLeft}</span>`;
+    }
+
+    function renderStage() {
+      const st = document.getElementById("stage");
+
+      if (state.phase === "blind_select") {
+        const cols = [0,1,2].map(idx => {
+          const cur = state.blindIdx === idx, done = idx < state.blindIdx;
+          const title = idx===0 ? "Ciega Chica" : idx===1 ? "Ciega Grande" : state.anteBoss.name;
+          const target = getBlindTarget(state.ante, idx, idx===2 ? state.anteBoss : null);
+          const reward = idx===0 ? 3 : idx===1 ? 4 : (state.anteBoss.id==="apuesta_alta"?9:5);
+          const tag = idx < 2 ? state.anteTags[idx] : null;
+          const capBg = idx===0 ? "#0084e6" : idx===1 ? "#d98218" : "#c9322b";
+          const cTxt = idx===0 ? "I" : idx===1 ? "II" : "★";
+
+          return `
+            <div class="blind-tower ${cur ? "active" : "dim"}">
+              ${cur ? `<button id="btn-start-blind" class="bal-btn btn-orange" style="padding:clamp(4px,1vh,6px);font-size:clamp(12px,1.7vw,15px);width:100%;">ELEGIR</button>`
+                    : `<div class="bal-well" style="padding:clamp(4px,0.9vh,5px);text-align:center;font-size:clamp(10px,1.3vw,12px);color:${done?"#3eb56c":"#7d8f9c"};">${done?"SUPERADA":"PRÓXIMA"}</div>`}
+              <div style="background:${capBg};border-radius:7px;padding:4px;text-align:center;font-size:clamp(11px,1.5vw,14px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+              <div class="bal-well" style="padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;justify-content:center;min-height:0;">
+                <div class="blind-coin" style="background:${capBg};color:#fff;width:clamp(24px,3.2vw,32px);height:clamp(24px,3.2vw,32px);font-size:clamp(12px,1.5vw,15px);">${cTxt}</div>
+                <div style="font-size:clamp(9px,1.1vw,10px);color:#98aab5;">Puntaje mínimo</div>
+                <div style="font-size:clamp(15px,2.2vw,20px);color:#fe5f55;text-shadow:0 2px 0 #000;line-height:1;">${target.toLocaleString("es-MX")}</div>
+                <div style="font-size:clamp(10px,1.2vw,12px);color:#f5c33b;">${"$".repeat(Math.min(5, reward))} (+$${reward})</div>
+                ${idx===2 ? `<div style="font-size:clamp(8px,1.05vw,10px);color:#ffd5d1;text-align:center;line-height:1.05;">${state.anteBoss.desc}</div>` : ""}
+              </div>
+              ${tag ? (cur
+                ? `<button id="btn-skip-blind" class="bal-btn btn-red" style="padding:4px;font-size:clamp(9px,1.15vw,11px);width:100%;">Saltar: ${tag.name}</button>`
+                : `<div class="bal-deep" style="padding:3px;text-align:center;font-size:clamp(9px,1.1vw,10px);color:#f5c33b;">${tag.name}</div>`)
+                : `<div class="bal-deep" style="padding:3px;text-align:center;font-size:clamp(9px,1.1vw,10px);color:#fe5f55;">JEFE DE MESA</div>`}
+            </div>`;
+        }).join("");
+        st.innerHTML = `<div class="blinds-row">${cols}</div>`;
+        return;
+      }
+
+      if (state.phase === "playing") {
+        st.innerHTML = `
+          <div class="open-arena">
+            <canvas id="dice-canvas"></canvas>
+            <div class="bal-playbar">
+              <button id="btn-score" class="bal-btn btn-blue btn-play-main"></button>
+              <div class="bal-mid-pill">
+                <button id="btn-lock-scoring" class="bal-btn btn-slate" style="color:#f5c33b;">Guardar</button>
+                <button id="btn-unlock-all" class="bal-btn btn-slate">Soltar</button>
+                <button id="btn-dicebag" class="bal-btn btn-slate">5 Dados</button>
+              </div>
+              <button id="btn-reroll" class="bal-btn btn-red btn-play-main"></button>
+            </div>
+          </div>
+        `;
+        const c = document.getElementById("dice-canvas");
+        Arena.attachCanvas(c);
+        c.addEventListener("click", (e) => { const h = Arena.hitTest(e.clientX, e.clientY); if (h !== -1) toggleLockDie(h); });
+        c.addEventListener("mousemove", (e) => { Arena.hoverIdx = Arena.hitTest(e.clientX, e.clientY); });
+        c.addEventListener("mouseleave", () => { Arena.hoverIdx = -1; });
+        updatePlayButtons();
+        return;
+      }
+
+      if (state.phase === "cash_out") {
+        const c = state.cashOutInfo;
+        st.innerHTML = `
+          <div class="bal-box" style="max-width:360px;margin:auto;width:100%;padding:10px 12px;display:flex;flex-direction:column;gap:7px;border-top:4px solid #f5c33b;">
+            <button id="btn-cashout" class="bal-btn btn-gold" style="padding:8px;font-size:clamp(15px,2.1vw,19px);width:100%;">COBRAR: $${c.total}</button>
+            <div class="bal-well" style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,1.4vw,14px);">
+              <div style="display:flex;justify-content:space-between;"><span>${c.blindName}</span><span style="color:#f5c33b;">+$${c.blindReward}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Manos sobrantes (${c.handsBonus})</span><span style="color:#f5c33b;">+$${c.handsBonus}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Interés ($1 / $5)</span><span style="color:#f5c33b;">+$${c.interest}</span></div>
+              ${c.midasBonus > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Compadre Rico</span><span style="color:#f5c33b;">+$${c.midasBonus}</span></div>` : ""}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === "shop") {
+        const amCards = state.shopItems.length
+          ? state.shopItems.map(it => {
+              const def = AMULETO_MAP[it.id], ok = state.money >= it.buyPrice && state.amuletos.length < state.maxAmuletos;
+              return `
+                <div class="shop-item-card">
+                  <div class="shop-card-head">
+                    <div style="display:flex;gap:4px;align-items:center;min-width:0;flex:1;">
+                      <img src="${ICON_URLS[def.icon]}" width="20" height="20" style="flex-shrink:0;" alt=""/>
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:clamp(9px,1.25vw,12px);color:#fff;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${def.name}</div>
+                        <span class="rar-pill r-${def.rarity}" style="display:inline-block;width:auto;padding:1px 4px;margin-top:1px;">${it.edition ? it.edition.toUpperCase() : (def.rarity==="poco_comun"?"P.Común":def.rarity)}</span>
+                      </div>
+                    </div>
+                    <span class="price-pill">$${it.buyPrice}</span>
+                  </div>
+                  <div style="font-size:clamp(8px,1.05vw,10px);color:#bfd1de;line-height:1.08;">${def.desc}</div>
+                  <button data-buy-am="${it.uid}" ${!ok?"disabled":""} class="bal-btn btn-orange" style="padding:3px;font-size:clamp(9px,1.2vw,11px);width:100%;">COMPRAR</button>
+                </div>`;
+            }).join("")
+          : `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7d8f9c;">Agotado — pulsa Renovar</div>`;
+
+        const drinkCards = state.shopDrinks.map(d => {
+          const h = HAND_MAP[d.handId], lvl = state.handLevels[d.handId];
+          return `
+            <div class="shop-item-card">
+              <div class="shop-card-head">
+                <span style="font-size:clamp(8px,1vw,9px);color:#009dff;line-height:1.05;">MEZCAL Nv.${lvl+1}</span>
+                <span class="price-pill">$${d.cost}</span>
+              </div>
+              <div style="font-size:clamp(10px,1.25vw,12px);color:#fff;line-height:1.05;">${h.name}</div>
+              <div style="font-size:clamp(8px,1.05vw,10px);color:#bfd1de;">+${h.upChips}F / +${h.upMult}M</div>
+              <button data-buy-drink="${d.uid}" ${state.money<d.cost?"disabled":""} class="bal-btn btn-blue" style="padding:3px;font-size:clamp(9px,1.15vw,11px);width:100%;">BEBER</button>
+            </div>`;
+        }).join("");
+
+        const lotCards = state.shopLoteria.map(l => {
+          const c = LOTERIA_CARDS.find(x => x.id === l.cardId);
+          const canB = state.money >= l.cost, canS = canB && state.consumables.length < state.maxConsumables;
+          return `
+            <div class="shop-item-card">
+              <div class="shop-card-head">
+                <span style="font-size:clamp(8px,1vw,9px);color:#f5c33b;line-height:1.05;">LOTERÍA</span>
+                <span class="price-pill">$${l.cost}</span>
+              </div>
+              <div style="font-size:clamp(10px,1.25vw,12px);color:#fff;line-height:1.05;">${c.name}</div>
+              <div style="font-size:clamp(8px,1vw,9.5px);color:#d6c8a8;line-height:1.04;">${c.desc}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+                <button data-buy-lot-u="${l.uid}" ${!canB?"disabled":""} class="bal-btn btn-red" style="padding:3px 2px;font-size:clamp(8px,0.95vw,10px);min-width:0;">USAR</button>
+                <button data-buy-lot-s="${l.uid}" ${!canS?"disabled":""} class="bal-btn btn-slate" style="padding:3px 2px;font-size:clamp(8px,0.95vw,10px);min-width:0;">BOLSA</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        const vBox = state.anteVoucher
+          ? `<div class="bal-well" style="padding:5px;flex:1.4;display:flex;flex-direction:column;justify-content:space-between;gap:2px;border:2px solid #f5c33b;min-height:0;">
+               <div class="shop-card-head">
+                 <span style="font-size:clamp(8px,1vw,9px);color:#f5c33b;">VALE</span>
+                 <span class="price-pill">$${state.anteVoucher.cost}</span>
+               </div>
+               <div style="font-size:clamp(10px,1.2vw,12px);color:#fff;line-height:1.05;">${state.anteVoucher.name}</div>
+               <div style="font-size:clamp(8px,1vw,10px);color:#bfd1de;line-height:1.05;">${state.anteVoucher.desc}</div>
+               <button id="btn-buy-voucher" ${state.money<state.anteVoucher.cost?"disabled":""} class="bal-btn btn-gold" style="padding:3px;font-size:clamp(9px,1.15vw,11px);width:100%;flex:0 0 auto;">CANJEAR</button>
+             </div>`
+          : `<div class="bal-well" style="flex:1.4;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6c7f8f;text-align:center;">Vale comprado</div>`;
+
+        st.innerHTML = `
+          <div class="shop-curtain">
+            <div class="shop-left">
+              <button id="btn-leave-shop" class="bal-btn btn-red">Siguiente<span style="font-size:clamp(9px,1.1vw,11px);margin-top:1px;">Ronda →</span></button>
+              <button id="btn-reroll-shop" ${state.money<state.shopRerollCost?"disabled":""} class="bal-btn btn-green">Renovar<span style="font-size:clamp(11px,1.4vw,14px);margin-top:1px;">$${state.shopRerollCost}</span></button>
+              ${vBox}
+            </div>
+            <div class="shop-right">
+              <div class="shop-shelf shelf-3">${amCards}</div>
+              <div class="shop-shelf shelf-4">${drinkCards}${lotCards}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === "victory" || state.phase === "gameover") {
+        const win = state.phase === "victory";
+        st.innerHTML = `
+          <div class="bal-box" style="max-width:420px;margin:auto;width:100%;padding:14px;text-align:center;display:flex;flex-direction:column;gap:10px;border-top:5px solid ${win?"#f5c33b":"#fe5f55"};">
+            <div style="font-size:26px;color:${win?"#f5c33b":"#fe5f55"};text-shadow:0 3px 0 #000;">${win ? "¡GANASTE!" : "FIN DE PARTIDA"}</div>
+            <div class="bal-well" style="padding:10px;text-align:left;font-size:15px;display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;"><span>Mejor Mano</span><span style="color:#f5c33b;">${state.stats.bestHandScore.toLocaleString("es-MX")} (${state.stats.bestHandName})</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Ciegas Vencidas</span><span>${state.stats.blindsBeaten}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Manos Jugadas</span><span>${state.stats.handsScored}</span></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              ${win ? `<button id="btn-endless" class="bal-btn btn-green" style="font-size:15px;">Infinito</button>` : ""}
+              <button id="btn-restart" class="bal-btn btn-blue" style="font-size:15px;">Jugar Otra</button>
+              <button id="btn-to-menu" class="bal-btn btn-orange" style="font-size:15px;">Menú</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function render() { renderHUD(); renderTrays(); renderStage(); bindStageEvents(); Music.syncMix(); }
+
+    // =========================================================================
+    // 11. BALATRO MODALS (Play Deck Carousel, Collection, Options, Rules, Hands)
+    // =========================================================================
+    function isModalOpen() { return !document.getElementById("modal-bg").classList.contains("hidden"); }
+    function closeModal() { document.getElementById("modal-bg").classList.add("hidden"); pendingPickCb = null; Music.syncMix(); }
+    function openModal(html) {
+      const box = document.getElementById("modal-box");
+      box.innerHTML = html; document.getElementById("modal-bg").classList.remove("hidden");
+      const cl = box.querySelector("[data-close]");
+      if (cl) cl.addEventListener("click", () => { Sound.uiClose(); closeModal(); });
+      Music.syncMix();
+    }
+
+    function openPlayModal() {
+      Sound.uiBtn();
+      const saved = loadRun();
+      let tab = saved ? "continue" : "new";
+
+      const draw = () => {
+        const d = DECKS[selectedDeckIdx];
+        const body = tab === "continue" && saved
+          ? `
+            <div class="bal-well" style="padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div style="display:flex;flex-direction:column;gap:5px;font-size:16px;">
+                <div style="font-size:20px;color:#f5c33b;">Partida Guardada</div>
+                <div>Mesa <span style="color:#f59c24;">${saved.ante}/8</span> · Ronda ${saved.roundNumber}</div>
+                <div>Dinero: <span style="color:#f5c33b;">$${saved.money}</span> · Amuletos: ${saved.amuletos.length}/${saved.maxAmuletos}</div>
+              </div>
+              <button id="pm-cont-go" class="bal-btn btn-green" style="font-size:20px;padding:14px 26px;">CONTINUAR</button>
+            </div>`
+          : `
+            <div class="deck-carousel">
+              <button id="dk-prev" class="bal-btn btn-slate" style="height:64px;font-size:20px;">◀</button>
+              <div class="deck-visual" style="background:${d.bg};">
+                <img src="${ICON_URLS[d.icon]}" width="42" height="42" alt=""/>
+                <div style="font-size:13px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,0.5);text-align:center;padding:0 4px;">${d.name}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:22px;color:#fff;text-shadow:0 2px 0 #000;">${d.name}</div>
+                <div class="bal-deep" style="padding:10px;font-size:15px;color:#d8e6ef;line-height:1.25;">${d.desc}</div>
+              </div>
+              <button id="dk-next" class="bal-btn btn-slate" style="height:64px;font-size:20px;">▶</button>
+            </div>
+            <div style="margin-top:10px;text-align:center;">
+              <button id="pm-start-go" class="bal-btn btn-blue" style="font-size:22px;padding:11px 44px;width:65%;">¡JUGAR!</button>
+            </div>`;
+
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">JUGAR CUBILETRO</div>
+            <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Atrás</button>
+          </div>
+          <div class="modal-body">
+            <div class="play-tabs">
+              <button id="tab-new" class="bal-btn ${tab==="new"?"btn-blue":"btn-slate"}">Nueva Partida</button>
+              ${saved ? `<button id="tab-cont" class="bal-btn ${tab==="continue"?"btn-green":"btn-slate"}">Continuar</button>` : ""}
+            </div>
+            ${body}
+          </div>
+        `);
+
+        document.getElementById("tab-new").addEventListener("click", () => { Sound.uiTab(); tab = "new"; draw(); });
+        if (saved && document.getElementById("tab-cont")) {
+          document.getElementById("tab-cont").addEventListener("click", () => { Sound.uiTab(); tab = "continue"; draw(); });
+        }
+        if (document.getElementById("pm-cont-go")) {
+          document.getElementById("pm-cont-go").addEventListener("click", () => { Sound.newRun(); state = saved; closeModal(); showGame(); });
+        }
+        if (document.getElementById("dk-prev")) {
+          document.getElementById("dk-prev").addEventListener("click", () => { Sound.uiTab(); selectedDeckIdx = (selectedDeckIdx + DECKS.length - 1) % DECKS.length; draw(); });
+          document.getElementById("dk-next").addEventListener("click", () => { Sound.uiTab(); selectedDeckIdx = (selectedDeckIdx + 1) % DECKS.length; draw(); });
+          document.getElementById("pm-start-go").addEventListener("click", () => startNewRun(DECKS[selectedDeckIdx].id));
+        }
+      };
+      draw();
+    }
+
+    function openCollectionModal() {
+      Sound.uiBtn();
+      const ams = AMULETO_DEFS.map(a => `
+        <div class="bal-well" style="padding:8px;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <img src="${ICON_URLS[a.icon]}" width="24" height="24" alt=""/>
+            <div>
+              <div style="font-size:13px;color:#fff;">${a.name}</div>
+              <span class="rar-pill r-${a.rarity}" style="display:inline-block;width:auto;padding:1px 5px;">${a.rarity==="poco_comun"?"Poco Común":a.rarity}</span>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#b2c6d4;line-height:1.15;">${a.desc}</div>
+        </div>`).join("");
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">COLECCIÓN (${AMULETO_DEFS.length} AMULETOS)</div>
+          <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
+        </div>
+        <div class="modal-body"><div class="coll-grid">${ams}</div></div>
+      `);
+    }
+
+    function openOptionsModal(inGame = false) {
+      Sound.uiBtn();
+      const volLbl = () => Settings.musicVol <= 0.45 ? "Bajo" : Settings.musicVol <= 0.8 ? "Medio" : "Alto";
+      const draw = () => {
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">${inGame ? "OPCIONES Y PAUSA" : "OPCIONES"}</div>
+            <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <button id="opt-music" class="bal-btn ${Settings.music?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Música: ${Settings.music?"SÍ":"NO"}</button>
+              <button id="opt-mvol" class="bal-btn ${Settings.music?"btn-blue":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Vol. Música: ${volLbl()}</button>
+              <button id="opt-sfx" class="bal-btn ${Settings.sfx?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Efectos SFX: ${Settings.sfx?"SÍ":"NO"}</button>
+              <button id="opt-crt" class="bal-btn ${Settings.crt?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Filtro CRT: ${Settings.crt?"SÍ":"NO"}</button>
+              <button id="opt-spd" class="bal-btn btn-blue" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Velocidad: ${Settings.speed}x</button>
+              <button id="opt-hap" class="bal-btn ${Settings.haptics?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Vibración: ${Settings.haptics?"SÍ":"NO"}</button>
+            </div>
+            ${inGame ? `
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px;border-top:3px solid #191f23;">
+                <button id="opt-resume" class="bal-btn btn-blue" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Seguir</button>
+                <button id="opt-restart" class="bal-btn btn-red" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Nueva Partida</button>
+                <button id="opt-mainmenu" class="bal-btn btn-orange" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Menú Principal</button>
+              </div>` : ""}
+          </div>
+        `);
+        document.getElementById("opt-music").addEventListener("click", () => {
+          Settings.music = !Settings.music; Settings.save();
+          if (Settings.music) { AudioCore.ensure(); Music.start(); } else Music.stop();
+          Sound.uiToggle(Settings.music); draw();
+        });
+        document.getElementById("opt-mvol").addEventListener("click", () => {
+          Settings.musicVol = Settings.musicVol <= 0.45 ? 0.7 : Settings.musicVol <= 0.8 ? 1.0 : 0.35;
+          Settings.save(); Music.syncMix(); Sound.uiToggle(true); draw();
+        });
+        document.getElementById("opt-sfx").addEventListener("click", () => { Settings.sfx = !Settings.sfx; Settings.save(); Sound.uiToggle(Settings.sfx); draw(); });
+        document.getElementById("opt-crt").addEventListener("click", () => { Settings.crt = !Settings.crt; Settings.save(); Sound.uiToggle(Settings.crt); draw(); });
+        document.getElementById("opt-spd").addEventListener("click", () => { Settings.speed = Settings.speed === 1 ? 2 : 1; Settings.save(); Sound.uiToggle(Settings.speed === 2); draw(); });
+        document.getElementById("opt-hap").addEventListener("click", () => { Settings.haptics = !Settings.haptics; Settings.save(); Sound.uiToggle(Settings.haptics); draw(); });
+        if (inGame) {
+          document.getElementById("opt-resume").addEventListener("click", () => { Sound.uiClose(); closeModal(); });
+          document.getElementById("opt-restart").addEventListener("click", () => openPlayModal());
+          document.getElementById("opt-mainmenu").addEventListener("click", () => { Sound.uiClose(); saveRun(); closeModal(); showMenu(); });
+        }
+      };
+      draw();
+    }
+
+    function openRulesModal() {
+      Sound.uiBtn();
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">REGLAS DE CUBILETRO</div>
+          <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:15px;">
+          <div class="bal-well" style="padding:10px;"><span style="color:#f5c33b;">1. CUBILETE:</span> 5 dados de póker (9, 10, J, Q, K, As). Toca dados para Guardarlos y pulsa Re-tirar para girar los sueltos.</div>
+          <div class="bal-well" style="padding:10px;"><span style="color:#009dff;">2. FICHAS × MULTI:</span> Cada jugada suma Fichas base + dados puntuados + tus Amuletos (izq. a der.) multiplicado por Multi.</div>
+          <div class="bal-well" style="padding:10px;"><span style="color:#fe5f55;">3. LA CANTINA:</span> Compra Amuletos, bebe Mezcales para subir niveles y usa Cartas de Lotería para cargar caras o mejorar tus 5 dados.</div>
+        </div>
+      `);
+    }
+
+    function openHandsModal() {
+      Sound.uiBtn();
+      const rows = HAND_TYPES.map(h => {
+        const s = getHandBaseStats(h.id);
+        return `<tr>
+          <td><span style="color:#fff;">${h.name}</span> <span style="font-size:12px;color:#98aab5;">(${h.desc})</span></td>
+          <td style="color:#3eb56c;">Nv.${s.lvl}</td>
+          <td><span style="background:#009dff;color:#fff;padding:2px 6px;border-radius:4px;">${s.chips}</span> × <span style="background:#fe5f55;color:#fff;padding:2px 6px;border-radius:4px;">${s.mult}</span></td>
+          <td style="text-align:right;color:#f5c33b;">${state.handPlayed[h.id]}</td>
+        </tr>`;
+      }).join("");
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">JUGADAS Y NIVELES</div>
+          <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
+        </div>
+        <div class="modal-body">
+          <table class="bal-table"><thead><tr><th>Jugada</th><th>Nivel</th><th>Fichas × Multi</th><th style="text-align:right;">Veces</th></tr></thead><tbody>${rows}</tbody></table>
+        </div>
+      `);
+    }
+
+    function openDiceBagModal() {
+      Sound.dieBag();
+      const list = state.dice.map(d => {
+        const m = MATERIALS[d.material];
+        const faces = d.faces.map(f => `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:${m.top};border:2px solid ${m.edge};color:${FACE_MAP[f].color};font-size:15px;">${f}</span>`).join("");
+        return `<div class="bal-well" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;">
+          <div><div style="font-size:15px;color:#fff;">Dado #${d.idx+1} · <span style="color:#f5c33b;">${m.name}</span></div><div style="font-size:12px;color:#98aab5;">${m.desc}</div></div>
+          <div style="display:flex;gap:4px;">${faces}</div>
+        </div>`;
+      }).join("");
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">TUS 5 DADOS</div>
+          <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
+        </div>
+        <div class="modal-body">${list}</div>
+      `);
+    }
+
+    function openDiePickerModal(card, onPick) {
+      Sound.uiTab();
+      pendingPickCb = onPick;
+      const btns = state.dice.map(d => `
+        <button data-pick="${d.idx}" class="bal-well" style="width:100%;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#fff;font-family:var(--font);border:none;text-align:left;">
+          <div>
+            <div style="font-size:15px;">Dado #${d.idx+1} <span style="color:#f5c33b;">(${MATERIALS[d.material].name})</span></div>
+            <div style="font-size:12px;color:#9fc9b4;">Caras: ${d.faces.join(" · ")}</div>
+          </div>
+          <span class="bal-btn btn-red" style="padding:5px 10px;font-size:13px;">ELEGIR</span>
+        </button>`).join("");
+      openModal(`
+        <div class="modal-head">
+          <div><div class="modal-title">${card.name}</div><div style="font-size:12px;color:#cbd5e1;">${card.desc}</div></div>
+          <button data-close class="bal-btn btn-slate" style="font-size:13px;padding:5px 10px;">Cancelar</button>
+        </div>
+        <div class="modal-body">${btns}</div>
+      `);
+      document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
+        const i = Number(b.getAttribute("data-pick")), cb = pendingPickCb; closeModal(); if (cb) cb(i);
+      }));
+    }
+
+    function useConsumable(u) {
+      if (isAnimating) return;
+      const i = state.consumables.findIndex(c => c.uid === u); if (i < 0) return;
+      const card = LOTERIA_CARDS.find(x => x.id === state.consumables[i].cardId);
+      if (card.needsDie) openDiePickerModal(card, (di) => { state.consumables.splice(i,1); applyLoteria(card, di); render(); });
+      else { state.consumables.splice(i,1); applyLoteria(card, null); render(); }
+    }
+
+    // =========================================================================
+    // 12. EVENT BINDINGS
+    // =========================================================================
+    function bindStageEvents() {
+      const el = (id) => document.getElementById(id);
+      if (el("btn-start-blind")) el("btn-start-blind").addEventListener("click", startBlind);
+      if (el("btn-skip-blind")) el("btn-skip-blind").addEventListener("click", skipBlind);
+      if (el("btn-reroll")) el("btn-reroll").addEventListener("click", rerollUnlocked);
+      if (el("btn-score")) el("btn-score").addEventListener("click", scoreCurrentHand);
+      if (el("btn-dicebag")) el("btn-dicebag").addEventListener("click", openDiceBagModal);
+      if (el("btn-unlock-all")) el("btn-unlock-all").addEventListener("click", () => {
+        if (isAnimating || Arena.rolling) return;
+        state.dice.forEach((d,i)=>{ if (!(i===0 && isBossActive("dado_maldito"))) d.locked = false; });
+        Sound.unlockAll(); updatePlayButtons();
+      });
+      if (el("btn-lock-scoring")) el("btn-lock-scoring").addEventListener("click", () => {
+        if (isAnimating || Arena.rolling) return;
+        const ev = evaluateHand(state.dice);
+        state.dice.forEach((d,i)=>{ d.locked = (i===0 && isBossActive("dado_maldito")) ? true : ev.scoringIdxs.includes(i); });
+        Sound.lockAll(); updatePlayButtons();
+      });
+      if (el("btn-cashout")) el("btn-cashout").addEventListener("click", () => {
+        state.money += state.cashOutInfo.total; state.cashOutInfo = null; Sound.cashOut(); openShop();
+      });
+      if (el("btn-reroll-shop")) el("btn-reroll-shop").addEventListener("click", () => {
+        if (state.money < state.shopRerollCost) return;
+        state.money -= state.shopRerollCost; state.shopRerollCost++; Sound.shopReroll(); populateShop(); saveRun(); render();
+      });
+      if (el("btn-leave-shop")) el("btn-leave-shop").addEventListener("click", () => {
+        Sound.nextRound(); state.roundNumber++;
+        if (state.blindIdx < 2) state.blindIdx++; else { state.ante++; setupAnte(state); }
+        state.phase = "blind_select"; saveRun(); render();
+      });
+      if (el("btn-buy-voucher")) el("btn-buy-voucher").addEventListener("click", () => {
+        const v = state.anteVoucher; if (!v || state.money < v.cost) return;
+        state.money -= v.cost; state.vouchers.push(v.id);
+        if (v.id==="v_reroll") state.baseRerolls += 2;
+        if (v.id==="v_hand") state.baseHands += 1;
+        if (v.id==="v_slot") state.maxAmuletos += 1;
+        if (v.id==="v_interest") state.interestCap = 10;
+        if (v.id==="v_shop") state.shopDiscount += 1;
+        if (v.id==="v_consum") state.maxConsumables += 1;
+        state.anteVoucher = null; Sound.voucher(); showToast(`Vale: ${v.name}`); saveRun(); render();
+      });
+
+      document.querySelectorAll("[data-buy-am]").forEach(b => b.addEventListener("click", () => {
+        const i = state.shopItems.findIndex(x => x.uid === b.getAttribute("data-buy-am")); if (i < 0) return;
+        const it = state.shopItems[i]; if (state.money < it.buyPrice || state.amuletos.length >= state.maxAmuletos) return;
+        state.money -= it.buyPrice; state.amuletos.push(it); state.shopItems.splice(i, 1);
+        Sound.buyAmuleto(); showToast(`Compraste ${AMULETO_MAP[it.id].name}`); saveRun(); render();
+      }));
+      document.querySelectorAll("[data-buy-drink]").forEach(b => b.addEventListener("click", () => {
+        const i = state.shopDrinks.findIndex(x => x.uid === b.getAttribute("data-buy-drink")); if (i < 0) return;
+        const d = state.shopDrinks[i]; if (state.money < d.cost) return;
+        state.money -= d.cost; state.handLevels[d.handId]++; state.mezcalesDrunk++; state.shopDrinks.splice(i, 1);
+        Sound.drinkMezcal(); showToast(`${HAND_MAP[d.handId].name} → Nv.${state.handLevels[d.handId]}`); saveRun(); render();
+      }));
+      document.querySelectorAll("[data-buy-lot-u]").forEach(b => b.addEventListener("click", () => {
+        const i = state.shopLoteria.findIndex(x => x.uid === b.getAttribute("data-buy-lot-u")); if (i < 0) return;
+        const l = state.shopLoteria[i]; if (state.money < l.cost) return;
+        const card = LOTERIA_CARDS.find(c => c.id === l.cardId);
+        if (card.needsDie) openDiePickerModal(card, (di) => { state.money -= l.cost; state.shopLoteria.splice(i,1); applyLoteria(card, di); render(); });
+        else { state.money -= l.cost; state.shopLoteria.splice(i,1); applyLoteria(card, null); render(); }
+      }));
+      document.querySelectorAll("[data-buy-lot-s]").forEach(b => b.addEventListener("click", () => {
+        const i = state.shopLoteria.findIndex(x => x.uid === b.getAttribute("data-buy-lot-s")); if (i < 0) return;
+        const l = state.shopLoteria[i]; if (state.money < l.cost || state.consumables.length >= state.maxConsumables) return;
+        state.money -= l.cost; state.consumables.push({ uid:uid(), cardId:l.cardId }); state.shopLoteria.splice(i, 1);
+        Sound.loteriaStore(); showToast("Carta guardada"); saveRun(); render();
+      }));
+
+      if (el("btn-endless")) el("btn-endless").addEventListener("click", () => { Sound.blindWin(); state.endless = true; state.money += 8; openShop(); });
+      if (el("btn-restart")) el("btn-restart").addEventListener("click", openPlayModal);
+      if (el("btn-to-menu")) el("btn-to-menu").addEventListener("click", () => { Sound.uiClose(); showMenu(); });
+    }
+
+    // Menu & Sidebar Global Listeners
+    document.getElementById("menu-play").addEventListener("click", openPlayModal);
+    document.getElementById("menu-options").addEventListener("click", () => openOptionsModal(false));
+    document.getElementById("menu-collection").addEventListener("click", openCollectionModal);
+    document.getElementById("menu-rules").addEventListener("click", openRulesModal);
+
+    document.getElementById("btn-info").addEventListener("click", openHandsModal);
+    document.getElementById("btn-pause").addEventListener("click", () => openOptionsModal(true));
+    document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target.id === "modal-bg") { Sound.uiClose(); closeModal(); } });
+    document.getElementById("game-screen").addEventListener("click", (e) => {
+      if (selectedJokerUid && !e.target.closest("#joker-popover") && !e.target.closest("[data-sel-am]")) {
+        selectedJokerUid = null; renderTrays();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      MenuDice.resize();
+      if (screenMode === "game" && state && state.phase === "playing") { Arena.resize(); Arena.snapAll(); }
+    });
+
+    window.onAndroidBack = () => {
+      if (isModalOpen()) { closeModal(); return true; }
+      if (selectedJokerUid) { selectedJokerUid = null; renderTrays(); return true; }
+      if (screenMode === "game" && !isAnimating) { openOptionsModal(true); return true; }
+      return false;
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (isAnimating) return;
+      if (e.key === "Escape") {
+        if (isModalOpen()) closeModal();
+        else if (selectedJokerUid) { selectedJokerUid = null; renderTrays(); }
+        else if (screenMode === "game") openOptionsModal(true);
+        return;
+      }
+      if (isModalOpen() || screenMode !== "game") return;
+      if (state.phase === "playing") {
+        if (["1","2","3","4","5"].includes(e.key)) toggleLockDie(Number(e.key) - 1);
+        else if (e.code === "Space") { e.preventDefault(); rerollUnlocked(); }
+        else if (e.key === "Enter") { e.preventDefault(); scoreCurrentHand(); }
+      }
+    });
+
+    showMenu();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
