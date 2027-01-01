@@ -2,6 +2,12 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.8] - 2027-01-01 (`versionCode 13`)
+### Mejorado
+- **Resolución interna 4× en los lienzos del juego**: tanto la mesa de dados (`#dice-canvas`) como los dados 3D del menú (`#menu-bg-dice`) ahora renderizan a resolución nativa `1:1` (4 veces más píxeles), logrando bordes redondeados más suaves, etiquetas nítidas (`GUARDADO`, `+chips`, flotantes) y animaciones más finas sin perder el estilo pixel art.
+- **Caras de dados minimalistas en alta definición (`64×64` nativo y `128×128` 2×)**: mayor detalle en la **Pica negra del As (`♠`)**, los **10 corazones rojos (`♥`)**, las **9 picas negras (`♠`)** y las figuras dobles minimalistas del **Rey rojo (`K`)**, **Reina verde (`Q`)** y **Joto azul (`J`)**.
+- **Sprites mejorados en todo el juego**: los 14 íconos de Amuletos/Mazos/Tienda suben de `12×10` a **`16×16` HD** con sombreado y brillos, el cubilete de cuero sube a **`24×24` HD**, el fondo remolino estilo Balatro sube a **`288×162`**, las llamas de puntaje caliente a **`240×128`**, el As del logo a **`128×128`** y las líneas CRT se afinan para no restar nitidez.
+
 ## [v4.7] - 2026-12-31 (`versionCode 12`)
 ### Mejorado
 - **As de Picas (`♠`)**: reemplaza el Trébol por una **Pica negra minimalista** limpia y centrada (tanto en los dados como en la carta del logo del menú).

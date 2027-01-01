@@ -66,15 +66,15 @@
       pointer-events: none;
     }
 
-    /* Subtle CRT Scanline + Curvature Vignette */
+    /* Subtle HD CRT Scanline + Curvature Vignette */
     #crt-overlay {
       position: fixed;
       inset: 0;
       z-index: 90;
       pointer-events: none;
       background:
-        repeating-linear-gradient(0deg, rgba(0,0,0,0.11) 0px, rgba(0,0,0,0.11) 1px, transparent 1px, transparent 3px),
-        radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.44) 100%);
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 2px),
+        radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.42) 100%);
     }
     body.no-crt #crt-overlay { display: none; }
 
@@ -997,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.7 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.8 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -1006,7 +1006,7 @@
         <span class="logo-chunk">CUBI</span>
         <div class="logo-center-card">
           <div class="logo-card-corner" style="text-align:left;">A</div>
-          <canvas id="menu-logo-ace" width="64" height="64" style="width:76%;height:auto;"></canvas>
+          <canvas id="menu-logo-ace" width="128" height="128" style="width:76%;height:auto;"></canvas>
           <div class="logo-card-corner" style="text-align:right;transform:rotate(180deg);">A</div>
         </div>
         <span class="logo-chunk">LETRO</span>
@@ -1061,7 +1061,7 @@
 
       <!-- Hand + Big Blue Chips × Big Red Mult Pills -->
       <div class="bal-well formula-well">
-        <canvas id="flame-canvas" width="120" height="64"></canvas>
+        <canvas id="flame-canvas" width="240" height="128"></canvas>
         <div class="formula-content">
           <div class="f-hand-row">
             <span id="hud-hand-name" class="f-hand-name">Par</span>
@@ -1756,107 +1756,186 @@
       return c;
     }
 
-    // Minimalist 32x32 Mexican Cubilete Pixel-Art Faces (Spade Ace + clean open-line court figures!)
+    // High-Resolution 64x64 Minimalist Mexican Cubilete Pixel-Art Faces (Spade Ace + crisp open-line court figures!)
     const FACE_GRIDS = (() => {
-      const mkBlank = () => Array.from({ length: 32 }, () => Array(32).fill("."));
+      const N = 64;
+      const mkBlank = () => Array.from({ length: N }, () => Array(N).fill("."));
+      const setPx = (g, x, y, ch) => { if (x >= 0 && x < N && y >= 0 && y < N) g[y][x] = ch; };
+      const rect = (g, x, y, w, h, ch) => {
+        for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) setPx(g, xx, yy, ch);
+      };
+      const line2 = (g, x0, y0, x1, y1, ch) => {
+        const steps = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2);
+        for (let i = 0; i <= steps; i++) {
+          const x = Math.round(x0 + ((x1 - x0) * i) / steps);
+          const y = Math.round(y0 + ((y1 - y0) * i) / steps);
+          rect(g, x, y, 2, 2, ch);
+        }
+      };
+      const symLine2 = (g, x0, y0, x1, y1, ch) => {
+        line2(g, x0, y0, x1, y1, ch);
+        line2(g, N - 2 - x0, y0, N - 2 - x1, y1, ch);
+      };
+      const symRect = (g, x, y, w, h, ch) => {
+        rect(g, x, y, w, h, ch);
+        rect(g, N - x - w, y, w, h, ch);
+      };
       const stamp = (g, pat, ox, oy, ch, flipY = false) => {
         const h = pat.length;
         for (let y = 0; y < h; y++) for (let x = 0; x < pat[y].length; x++) {
-          if (pat[y][x] !== ".") {
-            const py = oy + (flipY ? h - 1 - y : y), px = ox + x;
-            if (px >= 0 && px < 32 && py >= 0 && py < 32) g[py][px] = ch;
-          }
+          if (pat[y][x] !== ".") setPx(g, ox + x, oy + (flipY ? h - 1 - y : y), ch);
         }
       };
-      const mirrorHV = (top16) => {
-        const g = mkBlank();
-        for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) {
-          const c = top16[y][x]; g[y][x] = c; g[31 - y][31 - x] = c;
+      const mirrorHV = (g) => {
+        for (let y = 0; y < N / 2; y++) for (let x = 0; x < N; x++) {
+          g[N - 1 - y][N - 1 - x] = g[y][x];
         }
         return g.map(r => r.join(""));
       };
 
-      // 1. As: Pica negra minimalista (♠) limpia y centrada
+      // 1. As: Pica negra minimalista HD (♠) 64x64 perfectamente simétrica
       const gA = mkBlank();
-      stamp(gA, [
-        "........KK........",".......KKKK.......","......KKKKKK......",".....KKKKKKKK.....",
-        "....KKKKKKKKKK....","...KKKKKKKKKKKK...","..KKKKKKKKKKKKKK..",".KKKKKKKKKKKKKKKK.",
-        "KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK","KKKKKKKKKKKKKKKKKK",
-        ".KKKKKKKKKKKKKKKK.","..KKKKK.KK.KKKKK..","...KKK..KK..KKK...",".......KKKK.......",
-        "......KKKKKK......","....KKKKKKKKKK...."
-      ], 7, 7, "K");
+      for (let y = 8; y <= 55; y++) {
+        for (let x = 8; x <= 55; x++) {
+          const dx = Math.abs(x - 31.5);
+          let inside = false;
+          // Upper pointed blade (y = 8..34)
+          if (y >= 8 && y <= 34) {
+            const t = (y - 8) / 26;
+            const halfW = 1.1 + Math.pow(t, 1.15) * 19.6;
+            if (dx <= halfW) inside = true;
+          }
+          // Twin rounded lower lobes centered at (31.5 ± 9.6, 36.2), radius 10.6
+          const lx = dx - 9.6, ly = y - 36.2;
+          if (lx * lx + ly * ly <= 10.6 * 10.6) inside = true;
+          // Center fill bridge between lobes
+          if (y >= 30 && y <= 41 && dx <= 10) inside = true;
+          // Concave flared stem & pedestal base (y = 40..55)
+          if (y >= 40 && y <= 55) {
+            const st = (y - 40) / 15;
+            const stemW = 2.4 + Math.pow(st, 2.2) * 8.6;
+            if (dx <= stemW) inside = true;
+          }
+          if (inside) gA[y][x] = "K";
+        }
+      }
 
-      // 2. Rojas (10): 10 Corazones Rojos minimalistas (♥) en patrón 4-2-4
-      const g10 = mkBlank(), heart5 = [".R.R.","RRRRR","RRRRR",".RRR.","..R.."];
-      [[4,2,false],[23,2,false],[13,6,false],[4,9,false],[23,9,false],
-       [4,18,true],[23,18,true],[13,21,true],[4,25,true],[23,25,true]]
-        .forEach(([x,y,fl]) => stamp(g10, heart5, x, y, "R", fl));
+      // 2. Rojas (10): 10 Corazones Rojos HD (9x8) en patrón 4-2-4
+      const g10 = mkBlank();
+      const heart9 = [
+        ".RR...RR.",
+        "RRRR.RRRR",
+        "RRRRRRRRR",
+        "RRRRRRRRR",
+        ".RRRRRRR.",
+        "..RRRRR..",
+        "...RRR...",
+        "....R...."
+      ];
+      [[7,4,false],[48,4,false],[27,11,false],[7,17,false],[48,17,false],
+       [7,39,true],[48,39,true],[27,45,true],[7,52,true],[48,52,true]]
+        .forEach(([x,y,fl]) => stamp(g10, heart9, x, y, "R", fl));
 
-      // 3. Negras (9): 9 Picas Negras minimalistas (♠) en patrón 4-1-4
-      const g9 = mkBlank(), spade5 = ["..K..",".KKK.","KKKKK","..K..",".KKK."];
-      [[4,2,false],[23,2,false],[4,9,false],[23,9,false],[13,13,false],
-       [4,18,true],[23,18,true],[4,25,true],[23,25,true]]
-        .forEach(([x,y,fl]) => stamp(g9, spade5, x, y, "K", fl));
+      // 3. Negras (9): 9 Picas Negras HD (9x9) en patrón 4-1-4
+      const g9 = mkBlank();
+      const spade9 = [
+        "....K....",
+        "...KKK...",
+        "..KKKKK..",
+        ".KKKKKKK.",
+        "KKKKKKKKK",
+        "KKKKKKKKK",
+        ".KK.K.KK.",
+        "....K....",
+        "..KKKKK.."
+      ];
+      [[7,4,false],[48,4,false],[7,17,false],[48,17,false],[27,27,false],
+       [7,38,true],[48,38,true],[7,51,true],[48,51,true]]
+        .forEach(([x,y,fl]) => stamp(g9, spade9, x, y, "K", fl));
 
-      // 4. Rey (K): Figura minimalista doble de Rey en ROJO
-      const kGrid = mirrorHV([
-        "................................",
-        "................................",
-        "..R..R.....R...RR...R...........",
-        "..R.R......RR..RR..RR...........",
-        "..RR.......RRRRRRRRRR...........",
-        "..R.R......RRRRRRRRRR...........",
-        "..R..R.....R........R...........",
-        "...........R..R..R..R...........",
-        "............R......R............",
-        ".............RRRRRR.............",
-        ".........RRRR......RRRR.........",
-        ".......RR....RRRRRR....RR.......",
-        "......R....RR......RR....R......",
-        "......R...R....RR....R...R......",
-        "......R..R....RRRR....R..R......",
-        "......R..R...RR..RR...R..R......"
-      ]);
+      // 4. Rey (K): Figura minimalista doble HD de Rey en ROJO
+      const gK = mkBlank();
+      // Corner K
+      rect(gK, 3, 3, 2, 11, "R");
+      line2(gK, 5, 8, 10, 3, "R");
+      line2(gK, 5, 8, 10, 12, "R");
+      // Royal 3-point crown
+      rect(gK, 21, 10, 22, 3, "R");
+      symRect(gK, 21, 4, 2, 6, "R");
+      symLine2(gK, 22, 5, 26, 8, "R");
+      rect(gK, 30, 3, 4, 7, "R");
+      symLine2(gK, 26, 8, 30, 4, "R");
+      // Clean open face, hair curls, eyes & regal mustache
+      symLine2(gK, 23, 13, 23, 18, "R");
+      symLine2(gK, 23, 18, 27, 21, "R");
+      rect(gK, 28, 21, 8, 2, "R");
+      symRect(gK, 19, 14, 2, 5, "R");
+      symRect(gK, 26, 15, 2, 2, "R");
+      rect(gK, 29, 18, 6, 2, "R");
+      symRect(gK, 27, 19, 2, 1, "R");
+      // Minimalist shoulders, V-sash & center crest
+      symLine2(gK, 25, 23, 13, 27, "R");
+      symLine2(gK, 13, 27, 11, 30, "R");
+      symLine2(gK, 26, 24, 30, 29, "R");
+      rect(gK, 30, 29, 4, 3, "R");
+      symLine2(gK, 19, 26, 19, 30, "R");
+      const kGrid = mirrorHV(gK);
 
-      // 5. Reina (Q): Figura minimalista doble de Reina en VERDE
-      const qGrid = mirrorHV([
-        "................................",
-        "................................",
-        "...GG........G.GG.G.............",
-        "..G..G......GGGGGGGG............",
-        "..G..G......GGGGGGGG............",
-        "..G.GG.....G........G...........",
-        "...GGG....G..G....G..G..........",
-        ".....G....G..........G..........",
-        "..........G...GGGG...G..........",
-        ".........GG..G....G..GG.........",
-        "........G....GGGGGG....G........",
-        ".......G...GG......GG...G.......",
-        "......G...G....GG....G...G......",
-        "......G..G...GG..GG...G..G......",
-        "......G..G..G..GG..G..G..G......",
-        "......G..G..G.G..G.G..G..G......"
-      ]);
+      // 5. Reina (Q): Figura minimalista doble HD de Reina en VERDE
+      const gQ = mkBlank();
+      // Corner Q
+      rect(gQ, 4, 3, 6, 2, "G");
+      rect(gQ, 4, 11, 6, 2, "G");
+      rect(gQ, 3, 4, 2, 8, "G");
+      rect(gQ, 9, 4, 2, 8, "G");
+      line2(gQ, 8, 10, 11, 13, "G");
+      // Arched tiara
+      rect(gQ, 22, 9, 20, 2, "G");
+      rect(gQ, 31, 3, 2, 6, "G");
+      rect(gQ, 29, 5, 6, 4, "G");
+      symRect(gQ, 23, 5, 3, 4, "G");
+      // Face & graceful flowing hair
+      symLine2(gQ, 24, 11, 24, 17, "G");
+      symLine2(gQ, 24, 17, 28, 21, "G");
+      rect(gQ, 29, 21, 6, 2, "G");
+      symLine2(gQ, 21, 11, 18, 17, "G");
+      symLine2(gQ, 18, 17, 19, 22, "G");
+      symRect(gQ, 27, 14, 2, 2, "G");
+      rect(gQ, 30, 18, 4, 2, "G");
+      // Gown shoulders, sweetheart neckline & pendant
+      symLine2(gQ, 25, 22, 14, 27, "G");
+      symLine2(gQ, 14, 27, 12, 30, "G");
+      symLine2(gQ, 26, 23, 30, 27, "G");
+      rect(gQ, 30, 28, 4, 4, "G");
+      symLine2(gQ, 21, 26, 24, 30, "G");
+      const qGrid = mirrorHV(gQ);
 
-      // 6. Joto (J): Figura minimalista doble de Joto en AZUL
-      const jGrid = mirrorHV([
-        "................................",
-        "................................",
-        "...BBB.......BBBBBBB............",
-        "....B......BBBBBBBBBBB..........",
-        "....B.....BBBBBBBBBBBB..........",
-        "..B.B......B........B...........",
-        "...BB......B..B..B..B...........",
-        "............B......B............",
-        "...........BB.BBBB.BB...........",
-        ".........BB..........BB.........",
-        "........B....BBBBBB....B........",
-        ".......B...BB......BB...B.......",
-        ".......B..B....BB....B..B.......",
-        "......B...B...BBBB...B...B......",
-        "......B..B...B....B...B..B......",
-        "......B..B..B..BB..B..B..B......"
-      ]);
+      // 6. Joto (J): Figura minimalista doble HD de Joto en AZUL
+      const gJ = mkBlank();
+      // Corner J
+      rect(gJ, 4, 3, 7, 2, "B");
+      rect(gJ, 8, 3, 2, 9, "B");
+      rect(gJ, 4, 11, 5, 2, "B");
+      rect(gJ, 3, 9, 2, 3, "B");
+      // Page cap with brim & feather plume
+      rect(gJ, 25, 3, 14, 2, "B");
+      rect(gJ, 22, 5, 20, 4, "B");
+      rect(gJ, 19, 9, 26, 2, "B");
+      line2(gJ, 41, 6, 46, 3, "B");
+      // Youthful face & pageboy hair
+      symLine2(gJ, 24, 11, 24, 17, "B");
+      symLine2(gJ, 24, 17, 28, 21, "B");
+      rect(gJ, 29, 21, 6, 2, "B");
+      symRect(gJ, 20, 12, 2, 5, "B");
+      symRect(gJ, 27, 14, 2, 2, "B");
+      rect(gJ, 29, 18, 5, 2, "B");
+      // Heraldic chevron tunic
+      symLine2(gJ, 25, 22, 14, 26, "B");
+      symLine2(gJ, 14, 26, 12, 30, "B");
+      symLine2(gJ, 25, 23, 30, 29, "B");
+      rect(gJ, 30, 29, 4, 3, "B");
+      symLine2(gJ, 19, 26, 22, 30, "B");
+      const jGrid = mirrorHV(gJ);
 
       return {
         A:    { pal:{ K:"#161b22" }, grid: gA.map(r => r.join("")) },
@@ -1871,42 +1950,305 @@
     const FACE_SPRITES_2X = {};
     const FACE_URLS = {};
     for (const [k, v] of Object.entries(FACE_GRIDS)) {
-      FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 2);    // 64x64 crisp 2x (for 3D cubes & large dice)
-      FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 1); // 32x32 native 1:1 (for phone table dice)
-      FACE_URLS[k] = FACE_SPRITES_2X[k].toDataURL();
+      FACE_SPRITES[k] = makeSprite(v.grid, v.pal, 1);    // 64x64 native 1:1 HD (phone table dice & UI)
+      FACE_SPRITES_2X[k] = makeSprite(v.grid, v.pal, 2); // 128x128 crisp 2x HD (3D cubes, logo & desktop dice)
+      FACE_URLS[k] = FACE_SPRITES[k].toDataURL();
     }
 
+    // 24x24 HD Stitched Leather Cubilete Cup (72x72 crisp sprite)
     const CUP_SPRITE = makeSprite([
-      "....GGGGGGGGGG....","..GGKKKKKKKKKKGG..",".GKKKKKKKKKKKKKKG.","..GGGGGGGGGGGGGG..",
-      "..LLBBBBBBBBBBDD..","..LLBBBBBBBBBBDD..","..GGGGGGGGGGGGGG..","...LLBBBBBBBBDD...",
-      "...LLBBBGGBBBDD...","...LLBBGGGGGBDD...","...LLBBBGGBBBDD...","...LLBBBBBBBBDD...",
-      "...GGGGGGGGGGGG...","....LLBBBBBBDD....","....LLBBBBBBDD....","....LLBBBBBBDD....",
-      ".....GGGGGGGG.....","......DDDDDD......"
-    ], { G:"#f5c33b", K:"#140b06", L:"#9e5427", B:"#6b3314", D:"#3b1b0a" }, 3);
+      ".....GGGGGGGGGGGGGG.....",
+      "...GGKKKKKKKKKKKKKKGG...",
+      "..GKKKKKKKKKKKKKKKKKKG..",
+      ".GKKKKKKKKKKKKKKKKKKKKG.",
+      "..GGGGGGGGGGGGGGGGGGGG..",
+      "..LLBBBBBBBBBBBBBBBBDD..",
+      "..LLLBBBBBBBBBBBBBBDDD..",
+      "..LLBBYBBBBBBBBBBYBBDD..",
+      "..GGGGGGGGGGGGGGGGGGGG..",
+      "...LLBBBBBBBBBBBBBBDD...",
+      "...LLLBBBBGGGGGBBBDDD...",
+      "...LLBBBBGGGGGGGBBBDD...",
+      "...LLBBBGGGBBBGGGBBDD...",
+      "...LLBBBBGGGGGGGBBBDD...",
+      "...LLLBBBBGGGGGBBBDDD...",
+      "...LLBBBBBBBBBBBBBBDD...",
+      "....GGGGGGGGGGGGGGGG....",
+      "....LLBBBBBBBBBBBBDD....",
+      "....LLLBBBBBBBBBBDDD....",
+      "....LLBBYBBBBBBYBBDD....",
+      ".....LLBBBBBBBBBBDD.....",
+      ".....GGGGGGGGGGGGGG.....",
+      "......DDDDDDDDDDDD......",
+      ".......KKKKKKKKKK......."
+    ], { G:"#f5c33b", Y:"#ffe58a", K:"#140b06", L:"#b36230", B:"#6b3314", D:"#3b1b0a" }, 3);
 
     (function drawMenuAce() {
       const c = document.getElementById("menu-logo-ace"), ctx = c.getContext("2d");
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(FACE_SPRITES["A"], 0, 0, 64, 64);
+      ctx.drawImage(FACE_SPRITES_2X["A"], 0, 0, 128, 128);
     })();
 
+    // Upgraded 16x16 HD Pixel-Art Icons for Amuletos, Decks & Shop Items (48x48 crisp sprites)
     const PIXEL_ICONS = {
-      hat:    ["....KKKK....","....KKKK....","....RRRR....",".KKKKKKKKKK.","..WWKKKKWW..","..WKKWWKKW..","..WWWWWWWW..","...WWKKWW...","....WWWW....","...BBBBBB..."],
-      spade:  [".....RR.....","....RRRR....","...RRRRRR...","..RRRRRRRR..",".RRRRWWWRRR.",".RRRRRRRRRR.","..RRR..RRR..",".....RR.....","....RRRR....","...GGGGGG..."],
-      crown:  [".....GG.....",".G...GG...G.",".GG..GG..GG.",".GGGGGGGGGG.",".GGRGGRGGRG.","..OOOOOOOO..","..OOOOOOOO..","............","............","............"],
-      diamond:[".....RR.....","....RRRR....","...RRLLRR...","..RRLLLLRR..",".RRLLLLLLRR.","..RRLLLLRR..","...RRLLRR...","....RRRR....",".....RR.....","............"],
-      club:   ["....KKKK....","....KGGK....","..KK.KK.KK..",".KKKKKKK.KK.",".KKKKKKKKKK.","..KK.KK.KK..",".....KK.....","....KKKK....","...KKKKKK...","............"],
-      fire:   [".....YY.....","....RYYR....","...RRYYRR...","..RRRYYRRR..","..RRYYYYRR..",".RRRYYYYRRR.",".RRYYWWYYRR.","..RYYWWYYR..","...RRRRRR...","............"],
-      gold:   ["...GGGGGG...","..GGYYYYGG..",".GGYYWWYYGG.",".GGYGGGGYGG.",".GGYGGGGYGG.",".GGYYWWYYGG.","..GGYYYYGG..","...GGGGGG...","............","............"],
-      glass:  [".....LL.....","....LWWL....","...LWWWWL...","..LLWWLLLL..",".LLLWWLLLLL.","..LLLLLLLL..","...LLLLLL...","....LLLL....",".....LL.....","............"],
-      skull:  ["...WWWWWW...","..WWWWWWWW..",".WWKKWWKKWW.",".WWKKWWKKWW.",".WWWWKKWWWW.","..WWWWWWWW..","...WKWKWK...","...WKWKWK...","....WWWW....","............"],
-      mirror: ["..GGGGGGGG..",".GLLLLLLLLG.",".GLWWLLLLLG.",".GLLWWLLLLG.",".GLLLWWLLLG.",".GLLLLLLLLG.",".GLLLLLLLLG.","..GGGGGGGG..","....GGGG....","...GGGGGG..."],
-      mezcal: ["....BBBB....","....BBBB....",".....BB.....","...GGGGGG...","..GGLLLLGG..","..GGLLLLGG..","..GGRRRRGG..","..GGRRRRGG..","..GGGGGGGG..","............"],
-      star:   [".....GG.....","....GGGG....",".GGGGGGGGGG.","..GGGGGGGG..","...GGGGGG...","..GGG..GGG..",".GG......GG.","............","............","............"],
-      shield: ["..SSSSSSSS..",".SSWWWWWWSS.",".SSWWBBWWSS.",".SSWBBBBWSS.",".SSWWBBWWSS.","..SSWWWWSS..","...SSWWSS...","....SSSS....",".....SS.....","............"],
-      dice:   ["..WWWWWWWW..",".WKKWWWWKKW.",".WKKWWWWKKW.",".WWWWKKWWWW.",".WWWWKKWWWW.",".WKKWWWWKKW.",".WKKWWWWKKW.","..WWWWWWWW..","...BBBBBB...","............"]
+      hat: [
+        "......KKKK......",
+        ".....KWWWWK.....",
+        ".....KKKKKK.....",
+        ".....KRRRRK.....",
+        "....KKKKKKKK....",
+        "..KKGGGGGGGGKK..",
+        ".KKKKKKKKKKKKKK.",
+        "..KKWWWWWWWWKK..",
+        "...KWWKKWWKKW...",
+        "...KWWWWWWWWK...",
+        "...KWWKKKKWWK...",
+        "....KWWWWWWK....",
+        ".....KKKKKK.....",
+        "...KKBBBBBBKK...",
+        "..KBBLLLLLLBBK..",
+        "..KKKKKKKKKKKK.."
+      ],
+      spade: [
+        ".......KK.......",
+        "......KRRK......",
+        ".....KRRRRK.....",
+        "....KRRLLRRK....",
+        "...KRRLLLLRRK...",
+        "..KRRRRRRRRRRK..",
+        ".KRRRRRRRRRRRRK.",
+        ".KRRWWWRRRRRRRK.",
+        ".KRRRRRRRRRRRRK.",
+        "..KRRRRRRRRRRK..",
+        "...KKRRKKRRKK...",
+        "......KRRK......",
+        ".....KRRRRK.....",
+        "....KGGGGGGK....",
+        "...KGYYYYYYGK...",
+        "...KKKKKKKKKK..."
+      ],
+      crown: [
+        ".......KK.......",
+        "......KGGK......",
+        ".KK...KYYK...KK.",
+        "KGGK..KGGK..KGGK",
+        "KGGKK.KGGK.KKGGK",
+        "KGGGGKKGGKKGGGGK",
+        "KGGYYGGGGGGYYGGK",
+        "KGGGGGGGGGGGGGGK",
+        "KGGGRRGGGGRRGGGK",
+        "KGGGRRGGGGRRGGGK",
+        ".KOOOOOOOOOOOOK.",
+        ".KOYYYYYYYYYYOK.",
+        ".KOOOOOOOOOOOOK.",
+        "..KKKKKKKKKKKK..",
+        "................",
+        "................"
+      ],
+      diamond: [
+        ".......KK.......",
+        "......KRRK......",
+        ".....KRRRRK.....",
+        "....KRRWWWRK....",
+        "...KRRWWLLRRK...",
+        "..KRRWWLLLLRRK..",
+        ".KRRWWLLLLLLRRK.",
+        "KRRLLLLLLLLLLDDK",
+        "KRRLLLLLLLLLLDDK",
+        ".KRRLLLLLLLLDDK.",
+        "..KRRLLLLLLDDK..",
+        "...KRRLLLLDDK...",
+        "....KRRLLDDK....",
+        ".....KRRDDK.....",
+        "......KDDK......",
+        ".......KK......."
+      ],
+      club: [
+        ".....KKKKKK.....",
+        "....KKEEEEKK....",
+        "....KEGGGGGK....",
+        "....KKEEEEKK....",
+        "..KKKKKEEK.KKK..",
+        ".KEEEKKKKKKEEEK.",
+        "KEGEEKEEEKEEGEEK",
+        "KEEEEEEEEEEEEEEK",
+        ".KEEEKEEEKEEEEK.",
+        "..KKKKKEEK.KKK..",
+        "......KEEK......",
+        ".....KEEEEK.....",
+        "....KKEEEEKK....",
+        "...KGGGGGGGGK...",
+        "...KKKKKKKKKK...",
+        "................"
+      ],
+      fire: [
+        ".......KK.......",
+        "......KYYK......",
+        ".....KRYYRK.....",
+        "....KRRYYRRK....",
+        "....KRYYYYRK....",
+        "...KRRYYYYRRK...",
+        "..KRRRYYYYRRRK..",
+        "..KRRYYWWYYRRK..",
+        ".KRRRYYWWYYRRRK.",
+        ".KRRYYWWWWYYRRK.",
+        ".KRRYYWWWWYYRRK.",
+        "..KRRYYYYYYRRK..",
+        "..KDRRRRRRRRDK..",
+        "...KDDDRRRDDK...",
+        "....KKKKKKKK....",
+        "................"
+      ],
+      gold: [
+        "....KKKKKKKK....",
+        "..KKGGGGGGGGKK..",
+        ".KGGYYYYYYYYGGK.",
+        ".KGYWWYYYYYYOGK.",
+        "KGYWWGGGGGGGGOGK",
+        "KGYGGYYYYYYGGOGK",
+        "KGYGGYWWWWYGGOGK",
+        "KGYGGYWGGWYGGOGK",
+        "KGYGGYWGGWYGGOGK",
+        "KGYGGYWWWWYGGOGK",
+        "KGYGGYYYYYYGGOGK",
+        "KGGOGGGGGGGGOGGK",
+        ".KGGOOOOOOOOGGK.",
+        ".KGGGGGGGGGGGGK.",
+        "..KKGGGGGGGGKK..",
+        "....KKKKKKKK...."
+      ],
+      glass: [
+        ".......KK.......",
+        "......KLLK......",
+        ".....KLWWLK.....",
+        "....KLWWWWLK....",
+        "...KLLWWLLLLK...",
+        "..KLLWWLLLLLLK..",
+        ".KLLWWLLLLLTTLK.",
+        "KLLWWLLLLLLTTTLK",
+        "KLLLLLLLLLLTTTLK",
+        ".KLLLLLLLLTTTLK.",
+        "..KLLLLLLTTTLK..",
+        "...KLLLLTTTLK...",
+        "....KLLTTTLK....",
+        ".....KLTTLK.....",
+        "......KTTK......",
+        ".......KK......."
+      ],
+      skull: [
+        "....KKKKKKKK....",
+        "..KKWWWWWWWWKK..",
+        ".KWWCCCCCCCCWWK.",
+        ".KWWWWWWWWWWWWK.",
+        "KWWWWWWWWWWWWWWK",
+        "KWWKKKWWWWKKKWWK",
+        "KWWKRKWWWWKRKWWK",
+        "KWWKKKWWWWKKKWWK",
+        "KWWWWWWKKWWWWWWK",
+        ".KWWWWWKKWWWWWK.",
+        ".KWWWWWWWWWWWWK.",
+        "..KKWWWWWWWWKK..",
+        "...KWKWKWKWKK...",
+        "...KWKWKWKWKK...",
+        "....KKKKKKKK....",
+        "................"
+      ],
+      mirror: [
+        "...KKKKKKKKKK...",
+        "..KGGGGGGGGGGK..",
+        ".KGLLLLLLLLLLGK.",
+        ".KGLWWLLLLLLLGK.",
+        ".KGLLWWLLLLLLGK.",
+        ".KGLLLWWLLLLLGK.",
+        ".KGLLLLWWLLLLGK.",
+        ".KGLLLLLWWLLLGK.",
+        ".KGLLLLLLTTLLGK.",
+        ".KGLTTTTTTTTLGK.",
+        "..KGGGGGGGGGGK..",
+        "...KKKGGGGKKK...",
+        ".....KGGGGK.....",
+        "....KGOOOOGK....",
+        "...KGGGGGGGGK...",
+        "...KKKKKKKKKK..."
+      ],
+      mezcal: [
+        ".....KKKKKK.....",
+        ".....KMMMMK.....",
+        ".....KBBBBK.....",
+        "......KBBK......",
+        "....KKGGGGKK....",
+        "...KGGLLLLGGK...",
+        "..KGGLLLLLLGGK..",
+        "..KGLWWLLLLGGK..",
+        "..KGGLLLLLLGGK..",
+        "..KGGRRRRRRGGK..",
+        "..KGRYYYYYYRGK..",
+        "..KGGRRRRRRGGK..",
+        "..KGGDDDDDDGGK..",
+        "..KGGGGGGGGGGK..",
+        "...KKKKKKKKKK...",
+        "................"
+      ],
+      star: [
+        ".......KK.......",
+        "......KGGK......",
+        "......KYYK......",
+        ".....KGGYYK.....",
+        ".KKKKGGWWGGKKKK.",
+        "KGGGGGGWWGGGGGGK",
+        ".KGGYYYYYYYYGGK.",
+        "..KGGYYYYYYGGK..",
+        "...KGGYYYYGGK...",
+        "...KGGYGGYGGK...",
+        "..KGGGO..OGGGK..",
+        "..KGGO....OGGK..",
+        ".KGGO......OGGK.",
+        ".KKK........KKK.",
+        "................",
+        "................"
+      ],
+      shield: [
+        "..KKKKKKKKKKKK..",
+        ".KSSSSSSSSSSSSK.",
+        ".KSWWWWWWWWWWCK.",
+        ".KSWWBBBBBBWWCK.",
+        ".KSWBBLLLLBBWCK.",
+        ".KSWBBLWWLBBWCK.",
+        ".KSWBBLLLLBBWCK.",
+        ".KSWWBBBBBBWWCK.",
+        "..KSWWWWWWWWCK..",
+        "..KSSWWWWWWCCK..",
+        "...KSSWWWWCCK...",
+        "....KSSWWCCK....",
+        ".....KSSCCK.....",
+        "......KSSK......",
+        ".......KK.......",
+        "................"
+      ],
+      dice: [
+        "..KKKKKKKKKKKK..",
+        ".KWWWWWWWWWWWWK.",
+        ".KWCCCCCCCCCCWK.",
+        ".KWCWWCCCCWWCWK.",
+        ".KWCWKKCCKKWCWK.",
+        ".KWCWKKCCKKWCWK.",
+        ".KWCWWCCCCWWCWK.",
+        ".KWCWWWKKWWWCWK.",
+        ".KWCWWWKKWWWCWK.",
+        ".KWCWWCCCCWWCWK.",
+        ".KWCWKKCCKKWCWK.",
+        ".KWCWKKCCKKWCWK.",
+        ".KWCCCCCCCCCCWK.",
+        ".KSSSSSSSSSSSSK.",
+        "..KKKKKKKKKKKK..",
+        "................"
+      ]
     };
-    const ICON_PAL = { K:"#1b1f24", R:"#fe5f55", W:"#fff8e7", G:"#f5c33b", O:"#b5650d", B:"#009dff", L:"#8be0ff", Y:"#ffe259", S:"#94a3b8" };
+    const ICON_PAL = {
+      K:"#1b1f24", R:"#fe5f55", D:"#a31b1b", W:"#fff8e7", C:"#e5dcc5",
+      G:"#f5c33b", O:"#b5650d", B:"#009dff", T:"#0284c7", L:"#8be0ff",
+      Y:"#ffe259", S:"#94a3b8", E:"#22c55e", M:"#5c2d16"
+    };
     const ICON_URLS = {};
     for (const k of Object.keys(PIXEL_ICONS)) ICON_URLS[k] = makeSprite(PIXEL_ICONS[k], ICON_PAL, 3).toDataURL();
 
@@ -2138,7 +2480,7 @@
     // =========================================================================
     const bgCanvas = document.getElementById("bg-canvas");
     const bgCtx = bgCanvas.getContext("2d");
-    const BG_W = 160, BG_H = 90;
+    const BG_W = 288, BG_H = 162;
     bgCanvas.width = BG_W; bgCanvas.height = BG_H;
     const bgImg = bgCtx.createImageData(BG_W, BG_H);
     let bgTime = 0;
@@ -2184,11 +2526,11 @@
       flameCanvas.classList.add("hot");
       const w = flameCanvas.width, h = flameCanvas.height;
       flameCtx.clearRect(0, 0, w, h);
-      for (let x = 0; x < w; x += 4) {
-        const fh = 24 + Math.sin(x*0.14 + t*9)*8 + Math.cos(x*0.23 - t*12)*6;
-        flameCtx.fillStyle = "#fe5f55"; flameCtx.fillRect(x, h - fh, 4, fh);
-        flameCtx.fillStyle = "#f5c33b"; flameCtx.fillRect(x, h - fh*0.62, 4, fh*0.62);
-        flameCtx.fillStyle = "#fff5cc"; flameCtx.fillRect(x, h - fh*0.28, 4, fh*0.28);
+      for (let x = 0; x < w; x += 3) {
+        const fh = 46 + Math.sin(x*0.075 + t*9)*16 + Math.cos(x*0.12 - t*12)*12;
+        flameCtx.fillStyle = "#fe5f55"; flameCtx.fillRect(x, h - fh, 3, fh);
+        flameCtx.fillStyle = "#f5c33b"; flameCtx.fillRect(x, h - fh*0.64, 3, fh*0.64);
+        flameCtx.fillStyle = "#fff5cc"; flameCtx.fillRect(x, h - fh*0.30, 3, fh*0.30);
       }
     }
 
@@ -2309,19 +2651,19 @@
         traceRoundedPoly(ctx, fPts, faceR);
         ctx.fillStyle = lerpColor(mat.side, mat.top, shadeT);
         ctx.fill();
-        ctx.lineWidth = 0.9;
+        ctx.lineWidth = Math.max(1.0, halfSize * 0.042);
         ctx.strokeStyle = lerpColor(mat.edge, mat.side, 0.52);
         ctx.stroke();
 
         // Smooth alpha fade at grazing angles so face symbols never pop or shimmer
         const sprAlpha = Math.max(0, Math.min(1, (v.nz - 0.16) / 0.28));
         if (sprAlpha > 0.03) {
-          const spr = FACE_SPRITES[v.face];
+          const spr = FACE_SPRITES_2X[v.face];
           const uVecX = ((p1.x - p0.x) + (p2.x - p3.x)) * 0.5;
           const uVecY = ((p1.y - p0.y) + (p2.y - p3.y)) * 0.5;
           const vVecX = ((p3.x - p0.x) + (p2.x - p1.x)) * 0.5;
           const vVecY = ((p3.y - p0.y) + (p2.y - p1.y)) * 0.5;
-          const s = 0.70;
+          const s = 0.72;
           const ux = (uVecX * s) / spr.width, uy = (uVecY * s) / spr.width;
           const vx = (vVecX * s) / spr.height, vy = (vVecY * s) / spr.height;
           const ox = fcx - (uVecX * s + vVecX * s) * 0.5;
@@ -2338,13 +2680,13 @@
 
       // 3. Crisp rounded outer rim stroke on top
       traceRoundedPoly(ctx, hull, hullR);
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = Math.max(2.2, halfSize * 0.088);
       ctx.strokeStyle = mat.edge;
       ctx.stroke();
     }
 
     const MenuDice = {
-      canvas: document.getElementById("menu-bg-dice"), ctx: null, w: 480, h: 240,
+      canvas: document.getElementById("menu-bg-dice"), ctx: null, w: 960, h: 480,
       // Real physical cubilete opposite pairs: A<->9, K<->10, Q<->J (all 6 unique per die!)
       items: [
         { fx:0.11, fy:0.28, faces:["K","10","A","9","Q","J"],  mat:"oro",    sx:0.52, sy:0.82, ph:0 },
@@ -2354,7 +2696,7 @@
       ],
       resize() {
         this.ctx = this.canvas.getContext("2d");
-        const sc = 0.5;
+        const sc = 1.0;
         this.w = Math.max(1, Math.round(window.innerWidth * sc));
         this.h = Math.max(1, Math.round(window.innerHeight * sc));
         this.canvas.width = this.w; this.canvas.height = this.h;
@@ -2363,10 +2705,10 @@
       render(t) {
         if (screenMode !== "menu" || !this.ctx) return;
         this.ctx.clearRect(0, 0, this.w, this.h);
-        const half = Math.max(13, Math.min(20, Math.floor(Math.min(this.w, this.h) * 0.095)));
+        const half = Math.max(24, Math.min(44, Math.floor(Math.min(this.w, this.h) * 0.098)));
         for (const it of this.items) {
-          const cx = this.w * it.fx, cy = this.h * it.fy + Math.sin(t*1.4 + it.ph) * 7;
-          this.ctx.save(); this.ctx.globalAlpha = 0.9;
+          const cx = this.w * it.fx, cy = this.h * it.fy + Math.sin(t*1.4 + it.ph) * 13;
+          this.ctx.save(); this.ctx.globalAlpha = 0.92;
           drawCube3D(this.ctx, cx, cy, half, t*it.sx + it.ph, t*it.sy, Math.sin(t+it.ph)*0.35, MATERIALS[it.mat], it.faces);
           this.ctx.restore();
         }
@@ -2441,7 +2783,7 @@
     // 7. OPEN-FELT 3D SPINNING & BOUNCING PIXEL DICE ARENA
     // =========================================================================
     const Arena = {
-      canvas:null, ctx:null, w:460, h:180, hoverIdx:-1, cupAnim:0, rolling:false,
+      canvas:null, ctx:null, w:920, h:360, hoverIdx:-1, cupAnim:0, rolling:false,
       dicePhys:[], particles:[], floaters:[],
 
       initPhys() {
@@ -2454,10 +2796,11 @@
       },
 
       getDieSize() {
-        const avail = Math.min(this.w / 6.6, this.h * 0.50);
-        // Exact integer multiples of 32x32 cubilete sprites: 32px (1x) -> 46x46 die, 64px (2x) -> 78x78 die!
-        if (avail >= 76) return { size: 78, faceSize: 64 };
-        return { size: 46, faceSize: 32 };
+        const avail = Math.min(this.w / 6.6, this.h * 0.52);
+        // Exact integer multiples of 64x64 HD cubilete sprites: 64px (1x) -> 86x86 die, 128px (2x) -> 152x152 die!
+        if (avail >= 148) return { size: 152, faceSize: 128 };
+        if (avail >= 74)  return { size: 86,  faceSize: 64 };
+        return { size: 78, faceSize: 64 };
       },
       getSlotPos(i) {
         const { size } = this.getDieSize();
@@ -2471,8 +2814,8 @@
         if (!this.canvas) return;
         const r = this.canvas.getBoundingClientRect();
         if (r.width < 20 || r.height < 20) return;
-        // Exact uniform divisor guarantees 1:1 square pixels (zero stretching on any phone!)
-        const sc = 0.5;
+        // Full 1:1 CSS resolution guarantees crisp square pixels & 4x more detail on phones!
+        const sc = 1.0;
         this.w = Math.max(1, Math.round(r.width * sc));
         this.h = Math.max(1, Math.round(r.height * sc));
         this.canvas.width = this.w; this.canvas.height = this.h;
@@ -2490,13 +2833,13 @@
 
       launchDice(indices) {
         this.cupAnim = 1.0; this.rolling = true; Sound.shakeCup(); vibrate(25);
-        const cupX = Math.max(24, this.w * 0.08), cupY = this.h * 0.44;
+        const cupX = Math.max(46, this.w * 0.08), cupY = this.h * 0.44;
         indices.forEach((idx, order) => {
           const p = this.dicePhys[idx];
           p.settled = false; p.elapsed = 0;
           p.duration = 0.64 + order * 0.065 + Math.random() * 0.04;
-          p.startX = cupX + (Math.random()-0.5)*8; p.startY = cupY + (Math.random()-0.5)*10;
-          p.arcY = (Math.random()-0.5)*20; p.x = p.startX; p.y = p.startY; p.z = 28;
+          p.startX = cupX + (Math.random()-0.5)*16; p.startY = cupY + (Math.random()-0.5)*20;
+          p.arcY = (Math.random()-0.5)*36; p.x = p.startX; p.y = p.startY; p.z = 52;
           p.turnsX = (Math.random()>0.5?1:-1)*(2+Math.floor(Math.random()*2));
           p.turnsY = (Math.random()>0.5?1:-1)*(2+Math.floor(Math.random()*2));
           p.turnsZ = Math.random()>0.5?1:-1;
@@ -2507,17 +2850,18 @@
       },
 
       popDie(idx, color = "#009dff") {
-        const p = this.dicePhys[idx]; if (!p) return; p.popZ = 15;
-        const sl = this.getSlotPos(idx); this.spawnSparks(sl.x, sl.y - 8, color, 10);
+        const p = this.dicePhys[idx]; if (!p) return; p.popZ = 28;
+        const sl = this.getSlotPos(idx); this.spawnSparks(sl.x, sl.y - 14, color, 12);
       },
       addFloater(idx, text, bg = "#009dff", fg = "#fff") {
-        const sl = this.getSlotPos(idx);
-        this.floaters.push({ x:sl.x, y:sl.y - 26, vy:-0.7, text, bg, fg, life:46 });
+        const sl = this.getSlotPos(idx), { size } = this.getDieSize();
+        this.floaters.push({ x:sl.x, y:sl.y - Math.round(size * 0.56), vy:-1.3, text, bg, fg, life:46 });
       },
-      spawnSparks(x, y, color, count = 7) {
+      spawnSparks(x, y, color, count = 8) {
+        const pSize = Math.max(3, Math.round(this.getDieSize().size * 0.042));
         for (let i = 0; i < count; i++) {
-          const a = (Math.PI*2*i)/count + Math.random()*0.5, sp = 0.9 + Math.random()*1.8;
-          this.particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-0.6, color, size:2, life:20+Math.floor(Math.random()*10) });
+          const a = (Math.PI*2*i)/count + Math.random()*0.5, sp = 1.6 + Math.random()*3.2;
+          this.particles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-1.1, color, size:pSize, life:20+Math.floor(Math.random()*10) });
         }
       },
 
@@ -2530,26 +2874,26 @@
 
         for (let i = 0; i < 5; i++) {
           const p = this.dicePhys[i], sl = this.getSlotPos(i);
-          if (p.popZ > 0) p.popZ = Math.max(0, p.popZ - 1.1 * step);
+          if (p.popZ > 0) p.popZ = Math.max(0, p.popZ - 2.1 * step);
           if (!p.settled) {
             p.elapsed += realDt;
             const u = Math.min(1, p.elapsed / p.duration);
             if (u >= 1) {
               p.x = sl.x; p.y = sl.y; p.z = 0; p.rx = 0; p.ry = 0; p.rz = 0; p.settled = true;
               p.displayFace = state.dice[i].currentFace;
-              Sound.bounce(0.5, state.dice[i].material); this.spawnSparks(p.x, p.y + 6, "#f5c33b", 5);
+              Sound.bounce(0.5, state.dice[i].material); this.spawnSparks(p.x, p.y + 12, "#f5c33b", 7);
             } else {
               anyMoving = true;
               const ep = 1 - Math.pow(1 - u, 3);
               p.x = p.startX + (sl.x - p.startX) * ep;
               p.y = p.startY + (sl.y - p.startY) * ep + Math.sin(u*Math.PI) * p.arcY * (1-u);
-              if (u < 0.56) { const k = u/0.56; p.z = (1-k)*24 + Math.sin(k*Math.PI)*32; }
+              if (u < 0.56) { const k = u/0.56; p.z = (1-k)*44 + Math.sin(k*Math.PI)*58; }
               else if (u < 0.84) {
-                if (!p.bounced1) { p.bounced1 = true; Sound.bounce(0.95, state.dice[i].material); this.spawnSparks(p.x, p.y+8, "#e5dcc5", 6); }
-                p.z = Math.sin(((u-0.56)/0.28)*Math.PI)*15;
+                if (!p.bounced1) { p.bounced1 = true; Sound.bounce(0.95, state.dice[i].material); this.spawnSparks(p.x, p.y+15, "#e5dcc5", 8); }
+                p.z = Math.sin(((u-0.56)/0.28)*Math.PI)*28;
               } else {
-                if (!p.bounced2) { p.bounced2 = true; Sound.bounce(0.6, state.dice[i].material); this.spawnSparks(p.x, p.y+7, "#e5dcc5", 4); }
-                p.z = Math.sin(((u-0.84)/0.16)*Math.PI)*5;
+                if (!p.bounced2) { p.bounced2 = true; Sound.bounce(0.6, state.dice[i].material); this.spawnSparks(p.x, p.y+13, "#e5dcc5", 5); }
+                p.z = Math.sin(((u-0.84)/0.16)*Math.PI)*10;
               }
               const sr = Math.pow(1-u, 2.3);
               p.rx = p.turnsX*Math.PI*2*sr; p.ry = p.turnsY*Math.PI*2*sr; p.rz = p.turnsZ*Math.PI*2*sr*0.5;
@@ -2558,7 +2902,7 @@
           } else { p.x = sl.x; p.y = sl.y; p.displayFace = state.dice[i].currentFace; }
         }
         if (this.rolling && !anyMoving) { this.rolling = false; renderHUD(); updatePlayButtons(); }
-        for (let i = this.particles.length-1; i >= 0; i--) { const pt = this.particles[i]; pt.x += pt.vx*step; pt.y += pt.vy*step; pt.vy += 0.07*step; pt.life -= step; if (pt.life <= 0) this.particles.splice(i, 1); }
+        for (let i = this.particles.length-1; i >= 0; i--) { const pt = this.particles[i]; pt.x += pt.vx*step; pt.y += pt.vy*step; pt.vy += 0.14*step; pt.life -= step; if (pt.life <= 0) this.particles.splice(i, 1); }
         for (let i = this.floaters.length-1; i >= 0; i--) { const fl = this.floaters[i]; fl.y += fl.vy*step; fl.life -= step; if (fl.life <= 0) this.floaters.splice(i, 1); }
       },
 
@@ -2585,103 +2929,112 @@
 
         if (this.cupAnim > 0) {
           ctx.save();
-          ctx.translate(22 + Math.sin(this.cupAnim*34)*3, this.h*0.44);
+          ctx.translate(Math.max(42, this.w * 0.075) + Math.sin(this.cupAnim*34)*6, this.h*0.44);
           ctx.rotate((1 - this.cupAnim) * 1.15);
           ctx.globalAlpha = Math.min(1, this.cupAnim * 2.2);
-          ctx.drawImage(CUP_SPRITE, -16, -18, 32, 36);
+          ctx.drawImage(CUP_SPRITE, -32, -36, 64, 72);
           ctx.restore();
         }
 
         const evalRes = evaluateHand(state.dice);
         const { size, faceSize } = this.getDieSize();
         const half = Math.floor(size / 2);
-        const rad = Math.max(7, Math.round(size * 0.22));
-        const innerRad = Math.max(5, rad - 2);
+        const rim = size >= 120 ? 5 : 3;
+        const bevel = size >= 120 ? 11 : 6;
+        const rad = Math.max(12, Math.round(size * 0.22));
+        const innerRad = Math.max(9, rad - rim);
+        const lblSz = size >= 120 ? 16 : 12;
 
         for (let i = 0; i < 5; i++) {
           const p = this.dicePhys[i], d = state.dice[i], mat = MATERIALS[d.material];
           if (!p.settled) {
-            const cHalf = Math.floor(size * 0.44), sh = Math.max(0.45, 1 - p.z / 80);
-            this.fillPixelRoundedRect(ctx, Math.round(p.x - cHalf*sh), Math.round(p.y + cHalf*0.85), Math.round(cHalf*2*sh), 5, 2, "rgba(0,0,0,0.34)");
+            const cHalf = Math.floor(size * 0.44), sh = Math.max(0.45, 1 - p.z / 145);
+            this.fillPixelRoundedRect(ctx, Math.round(p.x - cHalf*sh), Math.round(p.y + cHalf*0.86), Math.round(cHalf*2*sh), 8, 4, "rgba(0,0,0,0.34)");
             drawCube3D(ctx, p.x, p.y - p.z, cHalf, p.rx, p.ry, p.rz, mat, getCubeSixFaces(d));
           } else {
             const isScoring = !this.rolling && evalRes.scoringIdxs.includes(i);
             const debuffed = isBossActive("sin_ases") && d.currentFace === "A";
             const plomo = i === 0 && isBossActive("dado_maldito");
-            const sway = Math.round(Math.sin(t*2.8 + i*1.1) * 1.4);
-            const lift = (d.locked ? -9 : 0) + ((this.hoverIdx === i && !isAnimating) ? -3 : 0) - p.popZ;
+            const sway = Math.round(Math.sin(t*2.8 + i*1.1) * 2.4);
+            const lift = (d.locked ? -15 : 0) + ((this.hoverIdx === i && !isAnimating) ? -5 : 0) - p.popZ;
             const cx = Math.round(p.x), cy = Math.round(p.y + sway + lift);
             const x0 = cx - half, y0 = cy - half;
 
             // Ground Cast Shadow (rounded pill matched to rounded die)
-            const sc = Math.max(0.55, 1 - Math.abs(lift) / 50);
-            this.fillPixelRoundedRect(ctx, Math.round(cx - half*sc + 4), Math.round(p.y + half + 1), Math.round((size - 8)*sc), 5, 2, "rgba(0,0,0,0.35)");
+            const sc = Math.max(0.55, 1 - Math.abs(lift) / 95);
+            this.fillPixelRoundedRect(ctx, Math.round(cx - half*sc + 7), Math.round(p.y + half + 2), Math.round((size - 14)*sc), 8, 4, "rgba(0,0,0,0.35)");
 
             // Golden Scoring Indicator Bar under die
             if (isScoring) {
               ctx.fillStyle = "#f5c33b";
-              ctx.fillRect(cx - Math.floor(size*0.36), Math.round(p.y + half + 8), Math.floor(size*0.72), 3);
+              ctx.fillRect(cx - Math.floor(size*0.36), Math.round(p.y + half + 12), Math.floor(size*0.72), 5);
             }
 
             // 1. Crisp 1:1 Rounded Square Outer Rim (Gold if locked, dark ink otherwise)
             this.fillPixelRoundedRect(ctx, x0, y0, size, size, rad, d.locked ? "#f5c33b" : "#181d22");
 
             // 2. Inner 3D Side Bevel (kept INSIDE the 1:1 rounded square footprint!)
-            this.fillPixelRoundedRect(ctx, x0 + 2, y0 + 2, size - 4, size - 4, innerRad, d.locked ? "#b87f12" : mat.edge);
+            this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2, size - rim*2, innerRad, d.locked ? "#b87f12" : mat.edge);
 
-            // 3. Main Rounded Top Face (with 3px lower bevel lip cleanly inside)
-            const faceH = size - 7;
-            this.fillPixelRoundedRect(ctx, x0 + 2, y0 + 2, size - 4, faceH, innerRad, debuffed ? "#7c848c" : mat.top);
+            // 3. Main Rounded Top Face (with lower 3D bevel lip cleanly inside)
+            const faceH = size - rim*2 - bevel;
+            this.fillPixelRoundedRect(ctx, x0 + rim, y0 + rim, size - rim*2, faceH, innerRad, debuffed ? "#7c848c" : mat.top);
 
             // 4. Subtle top & left specular pixel glints cleanly tucked inside rounded corners
+            const glint = size >= 120 ? 4 : 3;
             ctx.fillStyle = "rgba(255,255,255,0.72)";
-            ctx.fillRect(x0 + rad, y0 + 3, Math.max(4, size - rad * 2), 2);
-            ctx.fillRect(x0 + 3, y0 + rad, 2, Math.max(4, faceH - rad * 2));
+            ctx.fillRect(x0 + rad, y0 + rim + 1, Math.max(8, size - rad * 2), glint);
+            ctx.fillRect(x0 + rim + 1, y0 + rad, glint, Math.max(8, faceH - rad * 2));
 
-            // 5. Draw Face Sprite at EXACT 1:1 NATIVE PIXEL SCALE (32x32 or 48x48 — ZERO DEFORMATION!)
+            // 5. Draw Face Sprite at EXACT 1:1 NATIVE HD PIXEL SCALE (64x64 or 128x128 — ZERO DEFORMATION!)
             const fx = Math.round(cx - faceSize / 2);
-            const fy = Math.round(y0 + 2 + (faceH - faceSize) / 2);
-            const nativeSpr = faceSize === 32 ? FACE_SPRITES_2X[d.currentFace] : FACE_SPRITES[d.currentFace];
+            const fy = Math.round(y0 + rim + (faceH - faceSize) / 2);
+            const nativeSpr = faceSize === 128 ? FACE_SPRITES_2X[d.currentFace] : FACE_SPRITES[d.currentFace];
             ctx.drawImage(nativeSpr, fx, fy);
 
             if (debuffed) {
-              ctx.strokeStyle = "#fe5f55"; ctx.lineWidth = 3;
-              ctx.beginPath(); ctx.moveTo(x0+6,y0+6); ctx.lineTo(x0+size-6,y0+size-6);
-              ctx.moveTo(x0+size-6,y0+6); ctx.lineTo(x0+6,y0+size-6); ctx.stroke();
+              ctx.strokeStyle = "#fe5f55"; ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.moveTo(x0+12,y0+12); ctx.lineTo(x0+size-12,y0+size-12);
+              ctx.moveTo(x0+size-12,y0+12); ctx.lineTo(x0+12,y0+size-12); ctx.stroke();
             }
 
             if (mat.badge) {
-              const bw = Math.round(mat.badge.length * 4.8 + 6);
-              const by = y0 + size - 9;
-              ctx.fillStyle = "#191f23"; ctx.fillRect(Math.round(x0 + size - bw), by, bw, 10);
-              ctx.fillStyle = "#f5c33b"; ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
-              ctx.fillText(mat.badge, Math.round(x0 + size - bw/2), by + 7);
+              ctx.font = `${lblSz - 1}px CubiletroPixel, monospace`;
+              const bw = Math.round(ctx.measureText(mat.badge).width + 10);
+              const bh = lblSz + 5;
+              const by = y0 + size - bh + 1;
+              ctx.fillStyle = "#191f23"; ctx.fillRect(Math.round(x0 + size - bw), by, bw, bh);
+              ctx.fillStyle = "#f5c33b"; ctx.textAlign = "center";
+              ctx.fillText(mat.badge, Math.round(x0 + size - bw/2), by + bh - 4);
             }
 
             if (d.locked) {
               const txt = plomo ? "PLOMO" : "GUARDADO";
-              const bw = txt.length * 4.8 + 6;
+              ctx.font = `${lblSz}px CubiletroPixel, monospace`;
+              const bw = Math.round(ctx.measureText(txt).width + 12);
+              const bh = lblSz + 6;
               ctx.fillStyle = plomo ? "#fe5f55" : "#f5c33b";
-              ctx.fillRect(Math.round(cx - bw/2), y0 - 14, Math.round(bw), 10);
+              ctx.fillRect(Math.round(cx - bw/2), y0 - bh - 5, bw, bh);
               ctx.fillStyle = plomo ? "#fff" : "#1a1204";
-              ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
-              ctx.fillText(txt, cx, y0 - 6);
+              ctx.textAlign = "center";
+              ctx.fillText(txt, cx, y0 - 9);
             }
 
-            ctx.fillStyle = isScoring ? "#ffe58a" : "rgba(255,255,255,0.78)";
-            ctx.font = "9px CubiletroPixel, monospace"; ctx.textAlign = "center";
-            ctx.fillText(`+${FACE_MAP[d.currentFace].chips}`, cx, Math.round(p.y + half + 19));
+            ctx.fillStyle = isScoring ? "#ffe58a" : "rgba(255,255,255,0.82)";
+            ctx.font = `${lblSz + 1}px CubiletroPixel, monospace`; ctx.textAlign = "center";
+            ctx.fillText(`+${FACE_MAP[d.currentFace].chips}`, cx, Math.round(p.y + half + 32));
           }
         }
 
         for (const pt of this.particles) { ctx.fillStyle = pt.color; ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size); }
         for (const fl of this.floaters) {
           ctx.save(); ctx.globalAlpha = Math.min(1, fl.life / 12);
-          ctx.font = "11px CubiletroPixel, monospace";
-          const tw = ctx.measureText(fl.text).width + 8;
-          ctx.fillStyle = "#111619"; ctx.fillRect(Math.round(fl.x - tw/2) - 1, Math.round(fl.y - 10) - 1, tw + 2, 14);
-          ctx.fillStyle = fl.bg; ctx.fillRect(Math.round(fl.x - tw/2), Math.round(fl.y - 10), tw, 12);
-          ctx.fillStyle = fl.fg; ctx.textAlign = "center"; ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y - 1));
+          ctx.font = `${lblSz + 4}px CubiletroPixel, monospace`;
+          const tw = Math.round(ctx.measureText(fl.text).width + 16);
+          const fh = lblSz + 10;
+          ctx.fillStyle = "#111619"; ctx.fillRect(Math.round(fl.x - tw/2) - 2, Math.round(fl.y - fh) - 2, tw + 4, fh + 4);
+          ctx.fillStyle = fl.bg; ctx.fillRect(Math.round(fl.x - tw/2), Math.round(fl.y - fh), tw, fh);
+          ctx.fillStyle = fl.fg; ctx.textAlign = "center"; ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y - 5));
           ctx.restore();
         }
       },
@@ -2693,7 +3046,7 @@
         const half = this.getDieSize().size * 0.65;
         for (let i = 0; i < 5; i++) {
           const sl = this.getSlotPos(i);
-          if (Math.abs(x - sl.x) <= half && Math.abs(y - sl.y) <= half + 14) return i;
+          if (Math.abs(x - sl.x) <= half && Math.abs(y - sl.y) <= half + 26) return i;
         }
         return -1;
       }
