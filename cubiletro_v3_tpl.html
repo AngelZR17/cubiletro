@@ -1008,7 +1008,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.11 · PIXEL EDITION</div>
+      <div class="ver-tag">v4.12 · PIXEL EDITION</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -2863,10 +2863,9 @@
     };
     MenuDice.resize();
 
-    // Fullscreen 3D Falling Dice Cascade when starting a New Run!
+    // Fullscreen unclipped overlay layer so falling dice enter smoothly from the very top of the screen when a Blind starts!
     const IntroDrop = {
-      canvas: document.getElementById("intro-drop-canvas"), ctx: null, w: 960, h: 480,
-      active: false, dice: [], sparks: [],
+      canvas: document.getElementById("intro-drop-canvas"), ctx: null, w: 960, h: 480, dirty: false,
       resize() {
         this.ctx = this.canvas.getContext("2d");
         this.w = Math.max(1, Math.round(window.innerWidth));
@@ -2875,88 +2874,7 @@
         this.ctx.imageSmoothingEnabled = false;
       },
       stop() {
-        this.active = false; this.dice = []; this.sparks = [];
-        if (this.ctx) this.ctx.clearRect(0, 0, this.w, this.h);
-      },
-      play(diceList) {
-        this.resize();
-        this.active = true; this.sparks = [];
-        const half = Math.max(22, Math.min(40, Math.floor(Math.min(this.w, this.h) * 0.095)));
-        const floorY = this.h * 0.84;
-        const src = (diceList && diceList.length === 5) ? diceList : [0,1,2,3,4].map(() => ({ material:"normal", faces:STANDARD_FACES, currentFace:"A" }));
-        this.dice = src.map((d, i) => ({
-          x: this.w * (0.22 + i * 0.145) + (Math.random() - 0.5) * 18,
-          y: -half * 1.9 - i * 16,
-          vx: (Math.random() - 0.5) * 58,
-          vy: 140 + Math.random() * 80,
-          delay: i * 0.075,
-          half, floorY,
-          rx: Math.random() * 6, ry: Math.random() * 6, rz: Math.random() * 3,
-          vrx: (Math.random() > 0.5 ? 1 : -1) * (5.5 + Math.random() * 3.5),
-          vry: (Math.random() > 0.5 ? 1 : -1) * (5.5 + Math.random() * 3.5),
-          vrz: (Math.random() - 0.5) * 3.0,
-          mat: MATERIALS[d.material] || MATERIALS.normal,
-          matId: d.material || "normal",
-          faces: getCubeSixFaces(d),
-          bounces: 0, fade: 1.0, done: false
-        }));
-      },
-      spawnSparks(x, y, count = 8) {
-        for (let i = 0; i < count; i++) {
-          const a = -Math.PI * (0.12 + Math.random() * 0.76), sp = 70 + Math.random() * 145;
-          this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0.36 + Math.random() * 0.18, maxLife: 0.54, color: i % 2 ? "#f5c33b" : "#fff8eb", size: 4 });
-        }
-      },
-      updateAndRender(dt) {
-        if (!this.active || !this.ctx) return;
-        const ctx = this.ctx, g = 2150;
-        ctx.clearRect(0, 0, this.w, this.h);
-        let alive = false;
-        for (const d of this.dice) {
-          if (d.done) continue;
-          alive = true;
-          if (d.delay > 0) { d.delay -= dt; continue; }
-          d.vy += g * dt;
-          d.x += d.vx * dt;
-          d.y += d.vy * dt;
-          d.rx += d.vrx * dt; d.ry += d.vry * dt; d.rz += d.vrz * dt;
-          if (d.y >= d.floorY) {
-            d.y = d.floorY;
-            if (d.bounces < 2) {
-              d.bounces++;
-              d.vy = -Math.abs(d.vy) * (d.bounces === 1 ? 0.44 : 0.30);
-              d.vx *= 0.72; d.vrx *= 0.62; d.vry *= 0.62; d.vrz *= 0.62;
-              Sound.bounce(d.bounces === 1 ? 0.85 : 0.42, d.matId);
-              if (d.bounces === 1) { vibrate(10); this.spawnSparks(d.x, d.floorY + d.half * 0.7, 9); }
-              else this.spawnSparks(d.x, d.floorY + d.half * 0.7, 5);
-            } else {
-              d.vy = 0; d.vx *= 0.88; d.vrx *= 0.82; d.vry *= 0.82; d.vrz *= 0.82;
-              d.fade -= dt * 3.1;
-              if (d.fade <= 0) { d.done = true; continue; }
-            }
-          }
-          // Ground shadow growing as die approaches floor
-          const hDist = Math.max(0, d.floorY - d.y);
-          const shScale = Math.max(0.25, 1 - hDist / (this.h * 0.85));
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, d.fade * 0.34 * shScale);
-          Arena.fillPixelRoundedRect(ctx, Math.round(d.x - d.half * shScale), Math.round(d.floorY + d.half * 0.78), Math.round(d.half * 2 * shScale), 8, 4, "#000");
-          ctx.restore();
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, d.fade);
-          drawCube3D(ctx, d.x, d.y, d.half, d.rx, d.ry, d.rz, d.mat, d.faces);
-          ctx.restore();
-        }
-        for (let i = this.sparks.length - 1; i >= 0; i--) {
-          const sp = this.sparks[i];
-          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 680 * dt; sp.life -= dt;
-          if (sp.life <= 0) { this.sparks.splice(i, 1); continue; }
-          alive = true;
-          ctx.save(); ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-          ctx.fillStyle = sp.color; ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
-          ctx.restore();
-        }
-        if (!alive) this.stop();
+        if (this.ctx && this.dirty) { this.ctx.clearRect(0, 0, this.w, this.h); this.dirty = false; }
       }
     };
     IntroDrop.resize();
@@ -3073,19 +2991,22 @@
           p.x = sl.x; p.y = sl.y; p.z = 0; p.rx = 0; p.ry = 0; p.rz = 0; p.settled = true;
           p.displayFace = state ? state.dice[i].currentFace : "A";
         }
-        this.rolling = false; this.shake = 0;
+        this.rolling = false; this.shake = 0; IntroDrop.stop();
       },
 
-      // Dramatic staggered gravity drop from above onto the felt when starting a Blind / New Game!
+      // Dramatic staggered gravity drop from the very top of the screen onto the felt when a Blind starts!
       dropDice(indices) {
         this.cupAnim = 0; this.rolling = true; this.shake = 0; Sound.shakeCup(); vibrate(20);
-        const dropH = Math.max(155, Math.round(this.h * 0.86));
+        IntroDrop.resize();
+        const r = this.canvas ? this.canvas.getBoundingClientRect() : { top: 80 };
+        const { size } = this.getDieSize();
+        const dropH = Math.max(210, Math.round(r.top + this.h * 0.52 + size * 0.95));
         indices.forEach((idx, order) => {
           const p = this.dicePhys[idx], sl = this.getSlotPos(idx);
           p.mode = "drop"; p.settled = false;
-          p.elapsed = -(order * 0.085);
-          p.duration = 0.78 + Math.random() * 0.06;
-          p.dropH = dropH; p.dropDrift = (Math.random() - 0.5) * 32;
+          p.elapsed = -(order * 0.082);
+          p.duration = 0.86 + Math.random() * 0.05;
+          p.dropH = dropH; p.dropDrift = (Math.random() - 0.5) * 34;
           p.startX = sl.x + p.dropDrift; p.startY = sl.y; p.arcY = 0;
           p.x = p.startX; p.y = sl.y; p.z = dropH;
           p.turnsX = (Math.random()>0.5?1:-1)*(2+Math.floor(Math.random()*2));
@@ -3132,7 +3053,7 @@
       },
 
       update(dt) {
-        if (screenMode !== "game" || !this.canvas || !state || state.phase !== "playing") return;
+        if (screenMode !== "game" || !this.canvas || !state || state.phase !== "playing") { IntroDrop.stop(); return; }
         const realDt = Math.min(0.1, dt) * (Settings.speed === 2 ? 1.55 : 1);
         if (this.cupAnim > 0) this.cupAnim = Math.max(0, this.cupAnim - realDt * 2.1);
         if (this.shake > 0.05) this.shake *= Math.pow(0.02, realDt); else this.shake = 0;
@@ -3156,27 +3077,27 @@
               const ep = 1 - Math.pow(1 - u, 2.4);
               p.x = p.startX + (sl.x - p.startX) * ep;
               p.y = sl.y;
-              if (u < 0.44) {
-                // Pure gravity freefall from above the top of the table!
-                const k = u / 0.44;
+              if (u < 0.46) {
+                // Pure gravity freefall from the very top edge of the screen!
+                const k = u / 0.46;
                 p.z = p.dropH * (1 - k * k);
-              } else if (u < 0.74) {
+              } else if (u < 0.75) {
                 if (!p.bounced1) {
-                  p.bounced1 = true; this.shake = Math.max(this.shake, 4.2);
+                  p.bounced1 = true; this.shake = Math.max(this.shake, 4.5);
                   Sound.bounce(1.0, state.dice[i].material); vibrate(14);
                   this.spawnSparks(p.x, p.y + 16, "#e5dcc5", 9);
-                  this.spawnSparks(p.x, p.y + 14, "#f5c33b", 4);
+                  this.spawnSparks(p.x, p.y + 14, "#f5c33b", 5);
                 }
-                const k = (u - 0.44) / 0.30;
-                p.z = 4 * 46 * k * (1 - k);
+                const k = (u - 0.46) / 0.29;
+                p.z = 4 * 48 * k * (1 - k);
               } else if (u < 0.92) {
                 if (!p.bounced2) {
-                  p.bounced2 = true; this.shake = Math.max(this.shake, 1.8);
+                  p.bounced2 = true; this.shake = Math.max(this.shake, 2.0);
                   Sound.bounce(0.62, state.dice[i].material);
                   this.spawnSparks(p.x, p.y + 14, "#e5dcc5", 6);
                 }
-                const k = (u - 0.74) / 0.18;
-                p.z = 4 * 16 * k * (1 - k);
+                const k = (u - 0.75) / 0.17;
+                p.z = 4 * 17 * k * (1 - k);
               } else {
                 if (!p.bounced3) { p.bounced3 = true; Sound.bounce(0.35, state.dice[i].material); }
                 const k = (u - 0.92) / 0.08;
@@ -3204,7 +3125,7 @@
             }
           } else { p.x = sl.x; p.y = sl.y; p.displayFace = state.dice[i].currentFace; }
         }
-        if (this.rolling && !anyMoving) { this.rolling = false; renderHUD(); updatePlayButtons(); }
+        if (this.rolling && !anyMoving) { this.rolling = false; IntroDrop.stop(); renderHUD(); updatePlayButtons(); }
         for (let i = this.particles.length-1; i >= 0; i--) { const pt = this.particles[i]; pt.x += pt.vx*step; pt.y += pt.vy*step; pt.vy += 0.14*step; pt.life -= step; if (pt.life <= 0) this.particles.splice(i, 1); }
         for (let i = this.floaters.length-1; i >= 0; i--) { const fl = this.floaters[i]; fl.y += fl.vy*step; fl.life -= step; if (fl.life <= 0) this.floaters.splice(i, 1); }
       },
@@ -3227,10 +3148,23 @@
       },
 
       render(t) {
-        if (screenMode !== "game" || !this.canvas || !this.ctx || !state || state.phase !== "playing") return;
+        if (screenMode !== "game" || !this.canvas || !this.ctx || !state || state.phase !== "playing") { IntroDrop.stop(); return; }
         const ctx = this.ctx; ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, this.w, this.h);
+        const shX = this.shake > 0.1 ? (Math.random() - 0.5) * this.shake : 0;
+        const shY = this.shake > 0.1 ? (Math.random() - 0.5) * this.shake : 0;
         ctx.save();
-        if (this.shake > 0.1) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+        if (shX || shY) ctx.translate(shX, shY);
+
+        const anyDropping = this.dicePhys.some(p => !p.settled && p.mode === "drop" && p.elapsed >= 0);
+        let ovCtx = null, ovRect = null;
+        if (anyDropping && IntroDrop.ctx) {
+          ovCtx = IntroDrop.ctx;
+          ovCtx.clearRect(0, 0, IntroDrop.w, IntroDrop.h);
+          ovRect = this.canvas.getBoundingClientRect();
+          IntroDrop.dirty = true;
+        } else {
+          IntroDrop.stop();
+        }
 
         if (this.cupAnim > 0) {
           ctx.save();
@@ -3255,10 +3189,14 @@
           if (!p.settled) {
             if (p.elapsed < 0) continue; // Waiting for staggered drop start
             const cHalf = Math.floor(size * 0.44);
-            const sh = Math.max(0.22, 1 - p.z / 210);
-            const shAlpha = (0.10 + 0.28 * sh).toFixed(2);
+            const sh = Math.max(0.20, 1 - p.z / 290);
+            const shAlpha = (0.08 + 0.30 * sh).toFixed(2);
             this.fillPixelRoundedRect(ctx, Math.round(p.x - cHalf*sh), Math.round(p.y + cHalf*0.86), Math.round(cHalf*2*sh), 8, 4, `rgba(0,0,0,${shAlpha})`);
-            drawCube3D(ctx, p.x, p.y - p.z, cHalf, p.rx, p.ry, p.rz, mat, getCubeSixFaces(d));
+            if (p.mode === "drop" && ovCtx && ovRect) {
+              drawCube3D(ovCtx, ovRect.left + p.x + shX, ovRect.top + p.y - p.z + shY, cHalf, p.rx, p.ry, p.rz, mat, getCubeSixFaces(d));
+            } else {
+              drawCube3D(ctx, p.x, p.y - p.z, cHalf, p.rx, p.ry, p.rz, mat, getCubeSixFaces(d));
+            }
           } else {
             const isScoring = !this.rolling && evalRes.scoringIdxs.includes(i);
             const debuffed = isBossActive("sin_ases") && d.currentFace === "A";
@@ -3373,7 +3311,6 @@
       if ((bgF++ % 2) === 0) renderSwirl();
       if (screenMode === "menu") MenuDice.render(bgTime);
       else { renderFlames(bgTime); Arena.update(dt); Arena.render(bgTime); }
-      IntroDrop.updateAndRender(dt);
       requestAnimationFrame(tick);
     }
 
@@ -3398,8 +3335,8 @@
     }
 
     function startNewRun(deckId) {
+      IntroDrop.stop();
       Sound.newRun(); state = createInitialState(deckId); saveRun(); closeModal(); showGame();
-      IntroDrop.play(state.dice);
     }
 
     function startBlind() {

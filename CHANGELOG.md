@@ -2,6 +2,10 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.12] - 2027-01-01 (`versionCode 17`)
+### Cambiado
+- **Animación de caída exclusiva al iniciar cada Ciega**: se retiró la lluvia de dados sobre la pantalla de selección de Ciegas (dejándola totalmente limpia) y ahora los 5 dados caen sin recorte desde el borde superior de toda la pantalla directamente hasta sus casillas sobre el tapete justo al pulsar **ELEGIR** en una Ciega, con física de gravedad, sombras crecientes, 3 rebotes con chispas doradas y micro-vibración de mesa.
+
 ## [v4.11] - 2027-01-01 (`versionCode 16`)
 ### Añadido
 - **Animación de caída de dados al iniciar una nueva partida (`IntroDrop`)**: al pulsar **Iniciar Partida**, los 5 dados reales del cubilete elegido (incluyendo materiales especiales como Oro o Vidrio) caen en cascada 3D desde arriba de la pantalla, rebotan con gravedad física, sonido de impacto y chispas doradas sin bloquear los clics.
