@@ -2,6 +2,11 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.11] - 2027-01-01 (`versionCode 16`)
+### Añadido
+- **Animación de caída de dados al iniciar una nueva partida (`IntroDrop`)**: al pulsar **Iniciar Partida**, los 5 dados reales del cubilete elegido (incluyendo materiales especiales como Oro o Vidrio) caen en cascada 3D desde arriba de la pantalla, rebotan con gravedad física, sonido de impacto y chispas doradas sin bloquear los clics.
+- **Caída vertical escalonada al entrar a cada Ciega (`Arena.dropDice`)**: al comenzar una Ciega sobre el tapete, los 5 dados caen uno tras otro desde lo alto con física de gravedad, sombra creciente en el tapete, 3 rebotes progresivos, chispas de impacto y una sutil micro-vibración de mesa (mientras que **Re-tirar** conserva el lanzamiento lateral con el cubilete de cuero).
+
 ## [v4.10] - 2027-01-01 (`versionCode 15`)
 ### Cambiado
 - **Nueva forma de fondo (sin espiral, manteniendo la estética retro shader de 3 bandas)**: reemplaza el vórtice en espiral por un shader animado de **ondas romboidales concéntricas y tejido talavera líquido** (`288×162` con tramas de píxel, dithering sutil y viñeta CRT).
