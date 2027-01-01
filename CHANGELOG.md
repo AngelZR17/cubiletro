@@ -2,6 +2,10 @@
 
 Todas las versiones notables de **CUBILETRO** se documentan aquí y se etiquetan en Git (`vX.Y`).
 
+## [v4.4] - 2026-12-31 (`versionCode 9`)
+### Mejorado
+- Márgenes y espaciado más amplios entre todos los botones del juego, contemplando el relieve 3D inferior de 5 px para evitar que se toquen o se recorten: dock del menú principal, botones laterales (`Jugadas`/`Opciones`), barra de mesa (`Jugar Mano`, `Guardar`/`Soltar`/`5 Dados`, `Re-tirar`), torres de Ciegas, **La Cantina** (`Siguiente`, `Renovar`, `USAR`/`BOLSA`, `COMPRAR`, `BEBER`, `CANJEAR`), popover de amuletos y modales (`Opciones y Pausa`, `Jugar`).
+
 ## [v4.3] - 2026-12-31 (`versionCode 8`)
 ### Añadido
 - Banda sonora adaptativa procedural estilo Balatro en compás de **7/4** (piano eléctrico Rhodes, bajo, melodía con eco tipo cinta y percusión con escobillas), con mezclas dinámicas para **Menú**, **Mesa**, **Jefe de Mesa**, **La Cantina** y filtro de **Pausa/Modales**.

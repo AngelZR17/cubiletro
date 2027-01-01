@@ -258,10 +258,10 @@
       background: var(--slate);
       border-radius: 14px;
       box-shadow: 0 6px 0 #14191c, 0 14px 28px rgba(0,0,0,0.6);
-      padding: clamp(6px, 1.4vh, 10px) clamp(9px, 1.5vw, 14px);
+      padding: clamp(7px, 1.5vh, 11px) clamp(11px, 1.8vw, 18px) clamp(11px, 2.2vh, 15px);
       display: flex;
       align-items: center;
-      gap: clamp(6px, 1.2vw, 12px);
+      gap: clamp(10px, 1.7vw, 18px);
     }
     .dock-profile {
       background: var(--well);
@@ -269,20 +269,20 @@
       padding: clamp(5px, 1.1vh, 8px) clamp(8px, 1.2vw, 12px);
       text-align: center;
       box-shadow: inset 0 3px 0 rgba(0,0,0,0.6);
-      min-width: clamp(78px, 10.5vw, 114px);
+      min-width: clamp(76px, 10vw, 112px);
     }
     .dock-profile-lbl { font-size: clamp(9px, 1.2vw, 11px); color: var(--muted); }
     .dock-profile-val { font-size: clamp(13px, 1.8vw, 17px); color: var(--gold); text-shadow: 0 2px 0 #000; margin-top: 1px; }
 
     .dock-btn-play {
       font-size: clamp(16px, 2.3vw, 25px);
-      padding: clamp(8px, 1.7vh, 14px) clamp(18px, 3.2vw, 38px);
-      min-width: clamp(110px, 15.5vw, 176px);
+      padding: clamp(8px, 1.6vh, 13px) clamp(16px, 2.8vw, 34px);
+      min-width: clamp(100px, 14.5vw, 166px);
     }
     .dock-btn-sec {
-      font-size: clamp(12px, 1.7vw, 18px);
-      padding: clamp(8px, 1.7vh, 14px) clamp(10px, 1.8vw, 20px);
-      min-width: clamp(80px, 11vw, 122px);
+      font-size: clamp(12px, 1.65vw, 18px);
+      padding: clamp(8px, 1.6vh, 13px) clamp(10px, 1.6vw, 18px);
+      min-width: clamp(74px, 10.2vw, 114px);
     }
 
     /* =====================================================================
@@ -490,13 +490,14 @@
     .side-footer {
       display: grid;
       grid-template-columns: clamp(58px, 7.2vw, 76px) 1fr;
-      gap: 5px;
+      gap: 8px;
       align-items: stretch;
+      padding-bottom: 5px;
     }
     .sf-btns {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 11px;
     }
     .sf-btns .bal-btn {
       flex: 1;
@@ -507,12 +508,12 @@
     .sf-stats {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
     .sf-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
+      gap: 5px;
     }
     .sf-box {
       padding: 3px 3px 4px;
@@ -705,21 +706,21 @@
       touch-action: manipulation;
     }
 
-    /* Balatro Bottom Action Bar (Compact & Airy) */
+    /* Balatro Bottom Action Bar (Spacious & Airy) */
     .bal-playbar {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: clamp(38px, 11.2vh, 52px);
+      gap: clamp(10px, 1.6vw, 16px);
+      height: clamp(42px, 12vh, 56px);
       flex-shrink: 0;
-      padding: 0 4px;
+      padding: 0 4px 5px;
     }
     .bal-playbar .btn-play-main {
       height: 100%;
-      flex: 1.3;
-      max-width: 215px;
-      font-size: clamp(13px, 1.75vw, 19px);
+      flex: 1.25;
+      max-width: 210px;
+      font-size: clamp(13px, 1.7vw, 19px);
       padding: 4px 10px;
     }
     .bal-playbar .btn-sub {
@@ -730,17 +731,17 @@
     .bal-mid-pill {
       height: 100%;
       background: rgba(25, 31, 35, 0.84);
-      border-radius: 9px;
-      padding: 3px;
+      border-radius: 10px;
+      padding: 4px 6px 7px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
       box-shadow: 0 3px 0 rgba(0,0,0,0.45);
     }
     .bal-mid-pill .bal-btn {
       height: 100%;
       font-size: clamp(10px, 1.25vw, 12px);
-      padding: 3px 7px;
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
@@ -752,7 +753,7 @@
       min-height: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: clamp(7px, 1.2vw, 12px);
+      gap: clamp(10px, 1.6vw, 16px);
       padding-top: 2px;
       align-items: stretch;
     }
@@ -760,11 +761,11 @@
       background: var(--slate);
       border-radius: 12px 12px 9px 9px;
       box-shadow: 0 5px 0 #14191c, 0 10px 20px rgba(0,0,0,0.45);
-      padding: clamp(5px, 1vh, 8px);
+      padding: clamp(6px, 1.2vh, 9px) clamp(6px, 1.1vw, 9px) clamp(9px, 1.8vh, 12px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 5px;
+      gap: 8px;
       position: relative;
       transition: transform 0.14s;
       overflow: hidden;
@@ -776,7 +777,7 @@
     .blind-tower.dim { opacity: 0.56; }
 
     /* =====================================================================
-       4. BALATRO SHOP CURTAIN (LA CANTINA — ZERO OVERLAP!)
+       4. BALATRO SHOP CURTAIN (LA CANTINA — ZERO OVERLAP + AIRY BUTTONS!)
        ===================================================================== */
     .shop-curtain {
       flex: 1;
@@ -785,25 +786,26 @@
       border-radius: 12px;
       border-top: 4px solid var(--red);
       box-shadow: 0 5px 0 #14191c, 0 12px 24px rgba(0,0,0,0.55);
-      padding: clamp(5px, 1vh, 8px) clamp(6px, 1vw, 9px);
+      padding: clamp(6px, 1.2vh, 9px) clamp(7px, 1.1vw, 11px);
       display: grid;
-      grid-template-columns: clamp(106px, 14.5vw, 138px) 1fr;
-      gap: clamp(6px, 1vw, 9px);
+      grid-template-columns: clamp(108px, 14.5vw, 140px) 1fr;
+      gap: clamp(9px, 1.4vw, 13px);
       overflow: hidden;
     }
     .shop-left {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
       height: 100%;
       min-height: 0;
+      padding-bottom: 3px;
     }
-    .shop-left .bal-btn { flex: 1; font-size: clamp(12px, 1.55vw, 15px); padding: 4px 6px; border-radius: 8px; }
+    .shop-left .bal-btn { flex: 1; font-size: clamp(11px, 1.45vw, 15px); padding: 4px 6px; border-radius: 8px; }
 
     .shop-right {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 8px;
       min-width: 0;
       min-height: 0;
     }
@@ -813,9 +815,9 @@
       background: var(--well);
       border-radius: 9px;
       box-shadow: inset 0 3px 0 rgba(0,0,0,0.55);
-      padding: 5px;
+      padding: 6px;
       display: grid;
-      gap: 5px;
+      gap: 8px;
       overflow: hidden;
     }
     .shelf-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -824,11 +826,11 @@
     .shop-item-card {
       background: var(--slate-hi);
       border-radius: 8px;
-      padding: 5px 6px;
+      padding: 5px 6px 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 3px;
+      gap: 4px;
       box-shadow: 0 3px 0 #14191c;
       min-width: 0;
       min-height: 0;
@@ -899,32 +901,32 @@
       overflow: hidden;
     }
     .modal-head {
-      padding: 9px 14px;
+      padding: 9px 14px 12px;
       background: var(--well);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       flex-shrink: 0;
     }
     .modal-title { font-size: 20px; color: var(--cream); text-shadow: 0 2px 0 #000; }
-    .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+    .modal-body { padding: 13px 15px 16px; overflow-y: auto; flex: 1; }
 
     /* Balatro Deck Carousel inside Play Modal */
     .play-tabs {
       display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 13px;
     }
     .play-tabs .bal-btn { flex: 1; font-size: 16px; padding: 8px; }
     .deck-carousel {
       display: grid;
       grid-template-columns: 44px 132px 1fr 44px;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
       background: var(--well);
       border-radius: 12px;
-      padding: 12px 10px;
+      padding: 12px 12px 14px;
       box-shadow: inset 0 3px 0 rgba(0,0,0,0.55);
     }
     .deck-visual {
@@ -995,7 +997,7 @@
     <canvas id="menu-bg-dice"></canvas>
 
     <div class="menu-top-strip">
-      <div class="ver-tag">v4.3 · BALATRO PIXEL</div>
+      <div class="ver-tag">v4.4 · BALATRO PIXEL</div>
       <div id="menu-best-top" class="ver-tag" style="color:#f5c33b;">RÉCORD: 0</div>
     </div>
 
@@ -3028,7 +3030,7 @@
         <div class="bal-well" style="padding:6px 8px;font-size:12px;color:#fff;">
           ${def.desc} ${live ? `<span style="color:#fe5f55;margin-left:6px;">(${live})</span>` : ""}
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;padding-bottom:4px;">
           <button id="pop-left" ${idx===0?"disabled":""} class="bal-btn btn-blue" style="padding:5px;font-size:12px;">◀ Izq</button>
           <button id="pop-right" ${idx===state.amuletos.length-1?"disabled":""} class="bal-btn btn-blue" style="padding:5px;font-size:12px;">Der ▶</button>
           <button id="pop-sell" class="bal-btn btn-green" style="padding:5px;font-size:12px;">Vender +$${am.sellPrice}</button>
@@ -3183,7 +3185,7 @@
               </div>
               <div style="font-size:clamp(10px,1.25vw,12px);color:#fff;line-height:1.05;">${c.name}</div>
               <div style="font-size:clamp(8px,1vw,9.5px);color:#d6c8a8;line-height:1.04;">${c.desc}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                 <button data-buy-lot-u="${l.uid}" ${!canB?"disabled":""} class="bal-btn btn-red" style="padding:3px 2px;font-size:clamp(8px,0.95vw,10px);min-width:0;">USAR</button>
                 <button data-buy-lot-s="${l.uid}" ${!canS?"disabled":""} class="bal-btn btn-slate" style="padding:3px 2px;font-size:clamp(8px,0.95vw,10px);min-width:0;">BOLSA</button>
               </div>
@@ -3191,7 +3193,7 @@
         }).join("");
 
         const vBox = state.anteVoucher
-          ? `<div class="bal-well" style="padding:5px;flex:1.4;display:flex;flex-direction:column;justify-content:space-between;gap:2px;border:2px solid #f5c33b;min-height:0;">
+          ? `<div class="bal-well" style="padding:5px 5px 8px;flex:1.4;display:flex;flex-direction:column;justify-content:space-between;gap:3px;border:2px solid #f5c33b;min-height:0;">
                <div class="shop-card-head">
                  <span style="font-size:clamp(8px,1vw,9px);color:#f5c33b;">VALE</span>
                  <span class="price-pill">$${state.anteVoucher.cost}</span>
@@ -3221,14 +3223,14 @@
       if (state.phase === "victory" || state.phase === "gameover") {
         const win = state.phase === "victory";
         st.innerHTML = `
-          <div class="bal-box" style="max-width:420px;margin:auto;width:100%;padding:14px;text-align:center;display:flex;flex-direction:column;gap:10px;border-top:5px solid ${win?"#f5c33b":"#fe5f55"};">
+          <div class="bal-box" style="max-width:420px;margin:auto;width:100%;padding:14px 14px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;border-top:5px solid ${win?"#f5c33b":"#fe5f55"};">
             <div style="font-size:26px;color:${win?"#f5c33b":"#fe5f55"};text-shadow:0 3px 0 #000;">${win ? "¡GANASTE!" : "FIN DE PARTIDA"}</div>
             <div class="bal-well" style="padding:10px;text-align:left;font-size:15px;display:flex;flex-direction:column;gap:5px;">
               <div style="display:flex;justify-content:space-between;"><span>Mejor Mano</span><span style="color:#f5c33b;">${state.stats.bestHandScore.toLocaleString("es-MX")} (${state.stats.bestHandName})</span></div>
               <div style="display:flex;justify-content:space-between;"><span>Ciegas Vencidas</span><span>${state.stats.blindsBeaten}</span></div>
               <div style="display:flex;justify-content:space-between;"><span>Manos Jugadas</span><span>${state.stats.handsScored}</span></div>
             </div>
-            <div style="display:flex;gap:8px;justify-content:center;">
+            <div style="display:flex;gap:12px;justify-content:center;padding-bottom:4px;">
               ${win ? `<button id="btn-endless" class="bal-btn btn-green" style="font-size:15px;">Infinito</button>` : ""}
               <button id="btn-restart" class="bal-btn btn-blue" style="font-size:15px;">Jugar Otra</button>
               <button id="btn-to-menu" class="bal-btn btn-orange" style="font-size:15px;">Menú</button>
@@ -3348,20 +3350,20 @@
             <div class="modal-title">${inGame ? "OPCIONES Y PAUSA" : "OPCIONES"}</div>
             <button data-close class="bal-btn btn-red" style="font-size:14px;padding:5px 11px;">Cerrar</button>
           </div>
-          <div class="modal-body" style="display:flex;flex-direction:column;gap:8px;">
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-              <button id="opt-music" class="bal-btn ${Settings.music?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Música: ${Settings.music?"SÍ":"NO"}</button>
-              <button id="opt-mvol" class="bal-btn ${Settings.music?"btn-blue":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Vol. Música: ${volLbl()}</button>
-              <button id="opt-sfx" class="bal-btn ${Settings.sfx?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Efectos SFX: ${Settings.sfx?"SÍ":"NO"}</button>
-              <button id="opt-crt" class="bal-btn ${Settings.crt?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Filtro CRT: ${Settings.crt?"SÍ":"NO"}</button>
-              <button id="opt-spd" class="bal-btn btn-blue" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Velocidad: ${Settings.speed}x</button>
-              <button id="opt-hap" class="bal-btn ${Settings.haptics?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.55vw,15px);padding:10px 6px;">Vibración: ${Settings.haptics?"SÍ":"NO"}</button>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px 12px;">
+              <button id="opt-music" class="bal-btn ${Settings.music?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Música: ${Settings.music?"SÍ":"NO"}</button>
+              <button id="opt-mvol" class="bal-btn ${Settings.music?"btn-blue":"btn-slate"}" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Vol. Música: ${volLbl()}</button>
+              <button id="opt-sfx" class="bal-btn ${Settings.sfx?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Efectos SFX: ${Settings.sfx?"SÍ":"NO"}</button>
+              <button id="opt-crt" class="bal-btn ${Settings.crt?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Filtro CRT: ${Settings.crt?"SÍ":"NO"}</button>
+              <button id="opt-spd" class="bal-btn btn-blue" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Velocidad: ${Settings.speed}x</button>
+              <button id="opt-hap" class="bal-btn ${Settings.haptics?"btn-green":"btn-slate"}" style="font-size:clamp(12px,1.5vw,15px);padding:9px 6px;">Vibración: ${Settings.haptics?"SÍ":"NO"}</button>
             </div>
             ${inGame ? `
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px;border-top:3px solid #191f23;">
-                <button id="opt-resume" class="bal-btn btn-blue" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Seguir</button>
-                <button id="opt-restart" class="bal-btn btn-red" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Nueva Partida</button>
-                <button id="opt-mainmenu" class="bal-btn btn-orange" style="font-size:clamp(12px,1.55vw,15px);padding:9px;">Menú Principal</button>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:12px;margin-top:3px;border-top:3px solid #191f23;">
+                <button id="opt-resume" class="bal-btn btn-blue" style="font-size:clamp(12px,1.5vw,15px);padding:9px;">Seguir</button>
+                <button id="opt-restart" class="bal-btn btn-red" style="font-size:clamp(12px,1.5vw,15px);padding:9px;">Nueva Partida</button>
+                <button id="opt-mainmenu" class="bal-btn btn-orange" style="font-size:clamp(12px,1.5vw,15px);padding:9px;">Menú Principal</button>
               </div>` : ""}
           </div>
         `);
